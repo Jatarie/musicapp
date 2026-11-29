@@ -62,17 +62,18 @@
     {
       level: 2,
       name: "Flowing Lines",
-      subtitle: "Single hand (RH or LH), eighth notes, 3/4 & 4/4",
+      subtitle: "Single hand (RH or LH), eighth notes, 2/4, 3/4 & 4/4",
       hands: 1,
       defaultStaffMode: "treble",
-      keys: ["C", "G", "F"],
+      keys: ["C", "G", "F", "Am"],
       meters: [
         { numerator: 4, denominator: 4 },
-        { numerator: 3, denominator: 4 }
+        { numerator: 3, denominator: 4 },
+        { numerator: 2, denominator: 4 }
       ],
       targetBpm: 78,
       scoreMultiplier: 1.25,
-      tags: ["1 Hand", "Up to 1 #/b", "Eighths & Rests", "3/4 & 4/4"]
+      tags: ["1 Hand", "Up to 1 #/b", "Eighths & Rests", "Major & Minor"]
     },
     {
       level: 3,
@@ -80,26 +81,28 @@
       subtitle: "Grand staff melodies with steady bass harmony",
       hands: 2,
       defaultStaffMode: "grand",
-      keys: ["C", "G", "F", "D", "Am"],
+      keys: ["C", "G", "F", "D", "Am", "Dm", "Em"],
       meters: [
         { numerator: 4, denominator: 4 },
-        { numerator: 3, denominator: 4 }
+        { numerator: 3, denominator: 4 },
+        { numerator: 2, denominator: 4 }
       ],
       targetBpm: 76,
       scoreMultiplier: 1.55,
-      tags: ["2 Hands", "Basic Inversions", "Smooth Bass", "Major & Minor"]
+      tags: ["2 Hands", "Basic Inversions", "Smooth Bass", "Marches & Waltzes"]
     },
     {
       level: 4,
       name: "Classical Patterns",
-      subtitle: "Alberti bass, waltz textures, dotted rhythms & inversions",
+      subtitle: "Alberti bass, waltz, walking bass, dotted rhythms & inversions",
       hands: 2,
       defaultStaffMode: "grand",
       keys: ["C", "G", "D", "F", "Bb", "Am", "Em", "Dm"],
       meters: [
         { numerator: 4, denominator: 4 },
         { numerator: 3, denominator: 4 },
-        { numerator: 6, denominator: 8 }
+        { numerator: 6, denominator: 8 },
+        { numerator: 2, denominator: 4 }
       ],
       targetBpm: 80,
       scoreMultiplier: 1.9,
@@ -115,7 +118,8 @@
       meters: [
         { numerator: 4, denominator: 4 },
         { numerator: 3, denominator: 4 },
-        { numerator: 6, denominator: 8 }
+        { numerator: 6, denominator: 8 },
+        { numerator: 2, denominator: 4 }
       ],
       targetBpm: 82,
       scoreMultiplier: 2.3,
@@ -130,7 +134,9 @@
       keys: ["D", "A", "E", "Bb", "Eb", "Ab", "Em", "Bm", "Gm", "Cm", "Fm"],
       meters: [
         { numerator: 4, denominator: 4 },
-        { numerator: 3, denominator: 4 }
+        { numerator: 3, denominator: 4 },
+        { numerator: 6, denominator: 8 },
+        { numerator: 2, denominator: 4 }
       ],
       targetBpm: 80,
       scoreMultiplier: 2.8,
@@ -146,7 +152,8 @@
       meters: [
         { numerator: 4, denominator: 4 },
         { numerator: 3, denominator: 4 },
-        { numerator: 6, denominator: 8 }
+        { numerator: 6, denominator: 8 },
+        { numerator: 2, denominator: 4 }
       ],
       targetBpm: 82,
       scoreMultiplier: 3.4,
@@ -162,6 +169,7 @@
       meters: [
         { numerator: 4, denominator: 4 },
         { numerator: 3, denominator: 4 },
+        { numerator: 6, denominator: 8 },
         { numerator: 2, denominator: 4 }
       ],
       targetBpm: 84,
@@ -468,6 +476,24 @@
         { label: "V6", degree: 4, intervals: [0, 2, 4], inversion: 1 },
         { label: "vi", degree: 5, intervals: [0, 2, 4], inversion: 0 },
         { label: "V", degree: 4, intervals: [0, 2, 4], inversion: 0 }
+      ],
+      [
+        { label: "I", degree: 0, intervals: [0, 2, 4], inversion: 0 },
+        { label: "ii", degree: 1, intervals: [0, 2, 4], inversion: 0 },
+        { label: "V", degree: 4, intervals: [0, 2, 4], inversion: 0 },
+        { label: "I", degree: 0, intervals: [0, 2, 4], inversion: 0 }
+      ],
+      [
+        { label: "IV", degree: 3, intervals: [0, 2, 4], inversion: 0 },
+        { label: "I", degree: 0, intervals: [0, 2, 4], inversion: 0 },
+        { label: "ii", degree: 1, intervals: [0, 2, 4], inversion: 0 },
+        { label: "V", degree: 4, intervals: [0, 2, 4], inversion: 0 }
+      ],
+      [
+        { label: "I", degree: 0, intervals: [0, 2, 4], inversion: 0 },
+        { label: "iii", degree: 2, intervals: [0, 2, 4], inversion: 0 },
+        { label: "IV", degree: 3, intervals: [0, 2, 4], inversion: 0 },
+        { label: "I", degree: 0, intervals: [0, 2, 4], inversion: 0 }
       ]
     ],
     majorClassical: [
@@ -492,12 +518,40 @@
         { label: "V7", degree: 4, intervals: [0, 2, 4, 6], inversion: 0 },
         { label: "I", degree: 0, intervals: [0, 2, 4], inversion: 0 }
       ],
-      // Circle of fifths: I - IV - ii6 - V
+      // Circle of fifths: I - vi - ii6 - V
       [
         { label: "I", degree: 0, intervals: [0, 2, 4], inversion: 0 },
         { label: "vi", degree: 5, intervals: [0, 2, 4], inversion: 0 },
         { label: "ii6", degree: 1, intervals: [0, 2, 4], inversion: 1 },
         { label: "V", degree: 4, intervals: [0, 2, 4], inversion: 0 }
+      ],
+      // Deceptive cadence: I - IV6 - V - vi
+      [
+        { label: "I", degree: 0, intervals: [0, 2, 4], inversion: 0 },
+        { label: "IV6", degree: 3, intervals: [0, 2, 4], inversion: 1 },
+        { label: "V", degree: 4, intervals: [0, 2, 4], inversion: 0 },
+        { label: "vi", degree: 5, intervals: [0, 2, 4], inversion: 0 }
+      ],
+      // Royal Road / Pop-Classical: IV - V6 - iii - vi
+      [
+        { label: "IV", degree: 3, intervals: [0, 2, 4], inversion: 0 },
+        { label: "V6", degree: 4, intervals: [0, 2, 4], inversion: 1 },
+        { label: "iii", degree: 2, intervals: [0, 2, 4], inversion: 0 },
+        { label: "vi", degree: 5, intervals: [0, 2, 4], inversion: 0 }
+      ],
+      // Ascending stepwise bass: I - ii6 - I6 - IV
+      [
+        { label: "I", degree: 0, intervals: [0, 2, 4], inversion: 0 },
+        { label: "V6/4", degree: 4, intervals: [0, 2, 4], inversion: 2 },
+        { label: "I6", degree: 0, intervals: [0, 2, 4], inversion: 1 },
+        { label: "IV", degree: 3, intervals: [0, 2, 4], inversion: 0 }
+      ],
+      // Baroque sequence: vi - ii - V - I
+      [
+        { label: "vi", degree: 5, intervals: [0, 2, 4], inversion: 0 },
+        { label: "ii", degree: 1, intervals: [0, 2, 4], inversion: 0 },
+        { label: "V7", degree: 4, intervals: [0, 2, 4, 6], inversion: 0 },
+        { label: "I", degree: 0, intervals: [0, 2, 4], inversion: 0 }
       ]
     ],
     majorRich: [
@@ -535,6 +589,34 @@
         { label: "vii°7/ii", degree: 0, intervals: [0, 2, 4, 6], alters: { 0: 1, 6: -1 }, inversion: 0 },
         { label: "ii6", degree: 1, intervals: [0, 2, 4], inversion: 1 },
         { label: "V7", degree: 4, intervals: [0, 2, 4, 6], inversion: 0 }
+      ],
+      // Jazz / Romantic turnaround: Imaj7 -> vi7 -> ii7 -> V7
+      [
+        { label: "Imaj7", degree: 0, intervals: [0, 2, 4, 6], inversion: 0 },
+        { label: "vi7", degree: 5, intervals: [0, 2, 4, 6], inversion: 0 },
+        { label: "ii7", degree: 1, intervals: [0, 2, 4, 6], inversion: 0 },
+        { label: "V7", degree: 4, intervals: [0, 2, 4, 6], inversion: 0 }
+      ],
+      // Secondary dominant chain: I -> V7/IV -> IV -> iv6
+      [
+        { label: "I", degree: 0, intervals: [0, 2, 4], inversion: 0 },
+        { label: "V4/2/IV", degree: 0, intervals: [0, 2, 4, 6], alters: { 6: -1 }, inversion: 3 },
+        { label: "IV6", degree: 3, intervals: [0, 2, 4], inversion: 1 },
+        { label: "iv6", degree: 3, intervals: [0, 2, 4], alters: { 2: -1 }, inversion: 1 }
+      ],
+      // Backdoor cadence: I -> IVmaj7 -> bVII7 -> I
+      [
+        { label: "I", degree: 0, intervals: [0, 2, 4], inversion: 0 },
+        { label: "IVmaj7", degree: 3, intervals: [0, 2, 4, 6], inversion: 0 },
+        { label: "bVII7", degree: 6, intervals: [0, 2, 4, 6], alters: { 0: -1 }, inversion: 0 },
+        { label: "I", degree: 0, intervals: [0, 2, 4], inversion: 0 }
+      ],
+      // Chromatic mediant color: I -> bVI -> bVII -> I
+      [
+        { label: "I", degree: 0, intervals: [0, 2, 4], inversion: 0 },
+        { label: "bVI", degree: 5, intervals: [0, 2, 4], alters: { 0: -1, 4: -1 }, inversion: 0 },
+        { label: "iv6", degree: 3, intervals: [0, 2, 4], alters: { 2: -1 }, inversion: 1 },
+        { label: "V7", degree: 4, intervals: [0, 2, 4, 6], inversion: 0 }
       ]
     ],
     minorClassical: [
@@ -544,7 +626,6 @@
         { label: "V", degree: 4, intervals: [0, 2, 4], inversion: 0 },
         { label: "i", degree: 0, intervals: [0, 2, 4], inversion: 0 }
       ],
-      // Andalusian / Lament bass
       [
         { label: "i", degree: 0, intervals: [0, 2, 4], inversion: 0 },
         { label: "i6", degree: 0, intervals: [0, 2, 4], inversion: 1 },
@@ -556,6 +637,27 @@
         { label: "VI", degree: 5, intervals: [0, 2, 4], inversion: 0 },
         { label: "ii°6", degree: 1, intervals: [0, 2, 4], inversion: 1 },
         { label: "V7", degree: 4, intervals: [0, 2, 4, 6], inversion: 0 }
+      ],
+      // Andalusian cadence: i - VII - VI - V
+      [
+        { label: "i", degree: 0, intervals: [0, 2, 4], inversion: 0 },
+        { label: "VII", degree: 6, intervals: [0, 2, 4], inversion: 0 },
+        { label: "VI", degree: 5, intervals: [0, 2, 4], inversion: 0 },
+        { label: "V", degree: 4, intervals: [0, 2, 4], inversion: 0 }
+      ],
+      // Baroque minor circle: i - iv - VII - III
+      [
+        { label: "i", degree: 0, intervals: [0, 2, 4], inversion: 0 },
+        { label: "iv", degree: 3, intervals: [0, 2, 4], inversion: 0 },
+        { label: "VII", degree: 6, intervals: [0, 2, 4], inversion: 0 },
+        { label: "III", degree: 2, intervals: [0, 2, 4], inversion: 0 }
+      ],
+      // Passamezzo antico: i - VII - i - V
+      [
+        { label: "i", degree: 0, intervals: [0, 2, 4], inversion: 0 },
+        { label: "VII", degree: 6, intervals: [0, 2, 4], inversion: 0 },
+        { label: "iv6", degree: 3, intervals: [0, 2, 4], inversion: 1 },
+        { label: "V", degree: 4, intervals: [0, 2, 4], inversion: 0 }
       ]
     ],
     minorRich: [
@@ -579,11 +681,32 @@
         { label: "V7/iv", degree: 0, intervals: [0, 2, 4, 6], alters: { 2: 1 }, inversion: 0 },
         { label: "iv", degree: 3, intervals: [0, 2, 4], inversion: 0 },
         { label: "V7", degree: 4, intervals: [0, 2, 4, 6], inversion: 0 }
+      ],
+      // Minor jazz / romantic cycle: i7 -> iv7 -> VII7 -> IIImaj7
+      [
+        { label: "i7", degree: 0, intervals: [0, 2, 4, 6], inversion: 0 },
+        { label: "iv7", degree: 3, intervals: [0, 2, 4, 6], inversion: 0 },
+        { label: "VII7", degree: 6, intervals: [0, 2, 4, 6], inversion: 0 },
+        { label: "IIImaj7", degree: 2, intervals: [0, 2, 4, 6], inversion: 0 }
+      ],
+      // Chromatic lament bass: i -> V4/3 -> VI -> V7
+      [
+        { label: "i", degree: 0, intervals: [0, 2, 4], inversion: 0 },
+        { label: "V4/2", degree: 4, intervals: [0, 2, 4, 6], inversion: 3 },
+        { label: "VI", degree: 5, intervals: [0, 2, 4], inversion: 0 },
+        { label: "V6/5", degree: 4, intervals: [0, 2, 4, 6], inversion: 1 }
+      ],
+      // Secondary dominant V7/V -> V7 -> i
+      [
+        { label: "i", degree: 0, intervals: [0, 2, 4], inversion: 0 },
+        { label: "iv6", degree: 3, intervals: [0, 2, 4], inversion: 1 },
+        { label: "V6/5/V", degree: 1, intervals: [0, 2, 4, 6], alters: { 2: 1, 4: 1 }, inversion: 1 },
+        { label: "V7", degree: 4, intervals: [0, 2, 4, 6], inversion: 0 }
       ]
     ]
   };
 
-  function choosePhraseChords(keyId, level, isFinalPhrase, rng) {
+  function choosePhraseChords(keyId, level, isFinalPhrase, rng, avoidSignature = "") {
     const spec = keySpec(keyId);
     let bank;
     if (spec.mode === "minor") {
@@ -595,7 +718,10 @@
     } else {
       bank = [...PROGRESSIONS.majorClassical, ...PROGRESSIONS.majorRich];
     }
-    const chosen = pick(bank, rng).map((c) => ({ ...c, alters: c.alters ? { ...c.alters } : {} }));
+    const sigOf = (prog) => prog.map((c) => c.label).join("-");
+    const filtered = avoidSignature ? bank.filter((p) => sigOf(p) !== avoidSignature) : bank;
+    const raw = pick(filtered.length ? filtered : bank, rng);
+    const chosen = raw.map((c) => ({ ...c, alters: c.alters ? { ...c.alters } : {} }));
 
     // Ensure proper musical cadences: final phrase resolves to tonic on bar 4!
     if (isFinalPhrase) {
@@ -616,7 +742,7 @@
         };
       }
     }
-    return chosen;
+    return { chords: chosen, signature: sigOf(raw) };
   }
 
   // Convert duration in slots (where 12 = quarter) to MusicXML-compatible event metadata
@@ -807,53 +933,80 @@
         [12, 12, 12, 12],
         [12, 12, 24],
         [24, 12, 12],
-        [24, 24]
+        [24, 24],
+        [12, 24, 12],
+        [36, 12],
+        [12, 12, 12, -12]
       ],
       2: [
         [12, 6, 6, 12, 12],
         [6, 6, 12, 6, 6, 12],
         [12, 12, 6, 6, 12],
         [12, 6, 6, 24],
-        [12, 12, 12, -12], // negative = rest!
-        [36, 12]
+        [12, 12, 12, -12],
+        [36, 12],
+        [-12, 12, 6, 6, 12],
+        [6, 6, 6, 6, 24],
+        [24, 6, 6, 12]
       ],
       3: [
         [12, 6, 6, 12, 12],
         [24, 6, 6, 12],
         [18, 6, 12, 12],
-        [6, 6, 12, 24]
+        [6, 6, 12, 24],
+        [12, 18, 6, 12],
+        [6, 6, 12, 6, 6, 12],
+        [-12, 6, 6, 12, 12],
+        [18, 6, 6, 6, 12]
       ],
       4: [
         [18, 6, 6, 6, 12],
         [12, 6, 6, 18, 6],
         [6, 6, 12, 6, 6, 12],
         [18, 6, 24],
-        [-6, 6, 6, 6, 12, 12]
+        [-6, 6, 6, 6, 12, 12],
+        [6, 6, 6, 6, 18, 6],
+        [12, -6, 6, 6, 6, 12],
+        [24, -6, 6, 6, 6],
+        [6, 12, 6, 12, 12]
       ],
       5: [
-        [12, 6, 6, { tie: [6, 6] }, 6, 6], // syncopation across beat 3!
-        [18, 6, 3, 3, 6, 12],             // sixteenth-note turn
+        [12, 6, 6, { tie: [6, 6] }, 6, 6],
+        [18, 6, 3, 3, 6, 12],
         [6, 6, { tie: [6, 6] }, 6, 6, 12],
         [12, 3, 3, 3, 3, 12, 12],
-        [-6, 6, 12, 18, 6]
+        [-6, 6, 12, 18, 6],
+        [6, 12, 6, { tie: [6, 6] }, 12],
+        [9, 3, 12, 6, 6, 12],
+        [12, 6, 3, 3, 12, 6, 6],
+        [-6, 6, 6, 6, { tie: [6, 6] }, 12]
       ],
       6: [
         [12, { tuplet3: [4, 4, 4] }, 12, 12],
         [{ tuplet3: [4, 4, 4] }, 12, { tuplet3: [4, 4, 4] }, 12],
         [18, 6, { tuplet3: [4, 4, 4] }, 12],
-        [12, 6, 6, { tuplet3: [4, 4, 4] }, 12]
+        [12, 6, 6, { tuplet3: [4, 4, 4] }, 12],
+        [24, { tuplet3: [4, 4, 4] }, 6, 6],
+        [{ tuplet3: [4, 4, 4] }, 6, 6, 18, 6],
+        [6, { tie: [6, 6] }, 6, { tuplet3: [4, 4, 4] }, 12],
+        [12, 3, 3, 3, 3, { tuplet3: [4, 4, 4] }, 12]
       ],
       7: [
         [9, 3, 12, { tuplet3: [4, 4, 4] }, 12],
         [12, 3, 3, 3, 3, 9, 3, 12],
         [{ tuplet3: [4, 4, 4] }, 6, 6, 9, 3, 12],
-        [6, { tie: [6, 6] }, 6, 3, 3, 3, 3, 12]
+        [6, { tie: [6, 6] }, 6, 3, 3, 3, 3, 12],
+        [18, 3, 3, { tuplet3: [4, 4, 4] }, 6, 6],
+        [-6, 6, 9, 3, { tuplet3: [4, 4, 4] }, 12],
+        [3, 3, 6, 9, 3, 6, 6, 12]
       ],
       8: [
         [{ tuplet6: [2, 2, 2, 2, 2, 2] }, 12, { tuplet3: [4, 4, 4] }, 12],
         [3, 3, 3, 3, { tuplet3: [4, 4, 4] }, 9, 3, 12],
         [9, 3, { tuplet6: [2, 2, 2, 2, 2, 2] }, 6, 6, 12],
-        [{ tuplet3: [4, 4, 4] }, 3, 3, 3, 3, { tuplet3: [4, 4, 4] }, 12]
+        [{ tuplet3: [4, 4, 4] }, 3, 3, 3, 3, { tuplet3: [4, 4, 4] }, 12],
+        [6, 6, { tuplet6: [2, 2, 2, 2, 2, 2] }, 9, 3, 12],
+        [3, 3, 3, 3, 6, 6, { tuplet6: [2, 2, 2, 2, 2, 2] }, 12]
       ]
     },
     // 3/4 (36 slots)
@@ -862,37 +1015,51 @@
         [12, 12, 12],
         [24, 12],
         [12, 6, 6, 12],
-        [6, 6, 12, 12]
+        [6, 6, 12, 12],
+        [12, 12, 6, 6],
+        [12, 24]
       ],
       3: [
         [24, 12],
         [12, 6, 6, 12],
-        [18, 6, 12]
+        [18, 6, 12],
+        [6, 6, 12, 6, 6],
+        [-12, 12, 12],
+        [12, 18, 6]
       ],
       4: [
         [18, 6, 12],
         [12, 6, 6, 6, 6],
         [6, 6, 18, 6],
-        [24, 6, 6]
+        [24, 6, 6],
+        [-6, 6, 12, 6, 6],
+        [6, 6, 6, 6, 12]
       ],
       5: [
         [12, 6, { tie: [6, 6] }, 6],
         [18, 6, 3, 3, 6],
-        [6, 6, 12, 3, 3, 6]
+        [6, 6, 12, 3, 3, 6],
+        [9, 3, 12, 6, 6],
+        [-6, 6, { tie: [6, 6] }, 12],
+        [12, 3, 3, 3, 3, 12]
       ],
       6: [
         [12, { tuplet3: [4, 4, 4] }, 12],
         [{ tuplet3: [4, 4, 4] }, 12, 6, 6],
-        [18, 6, { tuplet3: [4, 4, 4] }]
+        [18, 6, { tuplet3: [4, 4, 4] }],
+        [6, 6, { tuplet3: [4, 4, 4] }, 12],
+        [{ tuplet3: [4, 4, 4] }, { tuplet3: [4, 4, 4] }, 12]
       ],
       7: [
         [9, 3, { tuplet3: [4, 4, 4] }, 12],
         [12, 3, 3, 3, 3, 9, 3],
-        [{ tuplet3: [4, 4, 4] }, 9, 3, 12]
+        [{ tuplet3: [4, 4, 4] }, 9, 3, 12],
+        [6, { tie: [6, 6] }, 6, { tuplet3: [4, 4, 4] }]
       ],
       8: [
         [{ tuplet6: [2, 2, 2, 2, 2, 2] }, 12, { tuplet3: [4, 4, 4] }],
-        [9, 3, 3, 3, 3, 3, { tuplet3: [4, 4, 4] }]
+        [9, 3, 3, 3, 3, 3, { tuplet3: [4, 4, 4] }],
+        [{ tuplet3: [4, 4, 4] }, { tuplet6: [2, 2, 2, 2, 2, 2] }, 12]
       ]
     },
     // 6/8 (36 slots = two dotted-quarter beats of 18 slots each)
@@ -901,36 +1068,94 @@
         [12, 6, 12, 6],
         [6, 6, 6, 12, 6],
         [18, 6, 6, 6],
-        [6, 6, 6, 18]
+        [6, 6, 6, 18],
+        [6, 6, 6, 6, 6, 6],
+        [12, 6, 18]
       ],
       5: [
         [12, 6, 6, 6, 6],
         [9, 3, 6, 12, 6],
         [6, 6, 6, 9, 3, 6],
-        [18, 9, 3, 6]
+        [18, 9, 3, 6],
+        [-6, 6, 6, 12, 6],
+        [6, 12, 6, 6, 6]
+      ],
+      6: [
+        [9, 3, 6, 6, 6, 6],
+        [6, 3, 3, 6, 12, 6],
+        [12, 6, 9, 3, 6],
+        [6, 6, 6, 6, 3, 3, 6]
       ],
       7: [
         [9, 3, 6, 6, 3, 3, 6],
         [6, 3, 3, 6, 9, 3, 6],
-        [12, 6, 3, 3, 6, 6]
+        [12, 6, 3, 3, 6, 6],
+        [3, 3, 6, 6, 9, 3, 6]
+      ],
+      8: [
+        [3, 3, 3, 3, 6, 9, 3, 6],
+        [9, 3, 6, 3, 3, 3, 3, 6],
+        [6, 3, 3, 3, 3, 9, 3, 6]
       ]
     },
     // 2/4 (24 slots)
     "2/4": {
+      2: [
+        [12, 12],
+        [6, 6, 12],
+        [12, 6, 6],
+        [6, 6, 6, 6]
+      ],
+      3: [
+        [6, 6, 12],
+        [12, 6, 6],
+        [18, 6],
+        [6, 6, 6, 6]
+      ],
+      4: [
+        [18, 6],
+        [6, 6, 6, 6],
+        [9, 3, 12],
+        [-6, 6, 6, 6],
+        [12, 6, 6]
+      ],
+      5: [
+        [9, 3, 6, 6],
+        [6, 3, 3, 12],
+        [3, 3, 6, 6, 6],
+        [6, { tie: [6, 6] }, 6],
+        [12, 3, 3, 3, 3]
+      ],
+      6: [
+        [{ tuplet3: [4, 4, 4] }, 12],
+        [12, { tuplet3: [4, 4, 4] }],
+        [{ tuplet3: [4, 4, 4] }, 6, 6],
+        [9, 3, { tuplet3: [4, 4, 4] }]
+      ],
+      7: [
+        [3, 3, 3, 3, 9, 3],
+        [9, 3, { tuplet3: [4, 4, 4] }],
+        [{ tuplet3: [4, 4, 4] }, 3, 3, 3, 3]
+      ],
       8: [
         [3, 3, 3, 3, { tuplet3: [4, 4, 4] }],
         [{ tuplet6: [2, 2, 2, 2, 2, 2] }, 6, 6],
-        [9, 3, 3, 3, 3, 3]
+        [9, 3, 3, 3, 3, 3],
+        [{ tuplet6: [2, 2, 2, 2, 2, 2] }, { tuplet3: [4, 4, 4] }]
       ]
     }
   };
 
-  function cadenceRhythmForMeter(meter, level) {
+  function cadenceRhythmForMeter(meter, level, rng = Math.random) {
     const key = `${meter.numerator}/${meter.denominator}`;
-    if (key === "4/4") return level <= 2 ? [24, 24] : [12, 12, 24];
-    if (key === "3/4") return [36];
-    if (key === "6/8") return [18, 18];
-    if (key === "2/4") return [24];
+    if (key === "4/4") {
+      return level <= 2
+        ? pick([[24, 24], [12, 12, 24], [48]], rng)
+        : pick([[12, 12, 24], [18, 6, 24], [6, 6, 12, 24], [24, 24]], rng);
+    }
+    if (key === "3/4") return pick([[36], [12, 24], [24, 12]], rng);
+    if (key === "6/8") return pick([[18, 18], [12, 6, 18], [36]], rng);
+    if (key === "2/4") return pick([[24], [12, 12], [6, 6, 12]], rng);
     return [meter.numerator * (4 / meter.denominator) * SLOTS_PER_QUARTER];
   }
 
@@ -1003,11 +1228,32 @@
     return out;
   }
 
+  function chooseMelodicStyle(level, meter, rng, avoidStyle = "") {
+    const meterKey = `${meter.numerator}/${meter.denominator}`;
+    let pool;
+    if (level === 1) {
+      pool = ["cantabile", "sequence", "arpeggiated"];
+    } else if (level === 2) {
+      pool = ["cantabile", "sequence", "arpeggiated", "staccatoMotif"];
+    } else if (level <= 4) {
+      pool = ["cantabile", "sequence", "arpeggiated", "staccatoMotif", "ornamented"];
+    } else {
+      pool = ["cantabile", "sequence", "arpeggiated", "ornamented", "staccatoMotif", "syncopated"];
+    }
+    if (meterKey === "6/8") {
+      pool = pool.filter((s) => s !== "syncopated");
+    }
+    const filtered = avoidStyle ? pool.filter((s) => s !== avoidStyle) : pool;
+    return pick(filtered.length ? filtered : pool, rng);
+  }
+
   /**
-   * Choose the next melodic pitch smoothly:
-   * - On strong beats, prefers chord tones within a small interval of prevPitch
-   * - On weak beats, uses stepwise passing/neighbor tones from the active scale
-   * - Follows a gentle contour direction (arch/wave) and respects hand range!
+   * Choose the next melodic pitch smoothly, shaped by melodicStyle:
+   * - cantabile: smooth stepwise singing line with arch contour
+   * - arpeggiated: outlines chord tones with graceful 3rds/5ths/6ths
+   * - ornamented: neighbor turns, passing tones, chromatic lower neighbors
+   * - staccatoMotif / syncopated: crisp rhythmic leaps & bright chord targets
+   * - sequence: guided by targetStepDelta when sequencing a motif from bar 1!
    */
   function chooseNextMelodyPitch(
     prevPitch,
@@ -1019,23 +1265,48 @@
     minMidi,
     maxMidi,
     allowChromatic,
-    rng
+    rng,
+    melodicStyle = "cantabile",
+    sequenceSemitoneHint = null
   ) {
     const chordPool = realizedChord.pool.filter((p) => p.midi >= minMidi && p.midi <= maxMidi);
-    const activePool = isStrongBeat && chordPool.length ? chordPool : scalePool;
+    const activePool = (isStrongBeat || melodicStyle === "arpeggiated") && chordPool.length
+      ? chordPool
+      : scalePool;
 
     if (!prevPitch) {
       const mid = (minMidi + maxMidi) / 2;
       const startPool = chordPool.length ? chordPool : scalePool;
+      // Vary starting register slightly so pieces don't always begin on the exact same pitch
+      const offset = (rng() - 0.5) * Math.min(8, (maxMidi - minMidi) * 0.45);
+      const targetStart = mid + offset;
       return startPool.reduce((best, p) => (
-        Math.abs(p.midi - mid) < Math.abs(best.midi - mid) ? p : best
+        Math.abs(p.midi - targetStart) < Math.abs(best.midi - targetStart) ? p : best
       ));
     }
 
-    const maxLeap = level === 1 ? 4 : level === 2 ? 5 : level <= 4 ? 7 : level <= 6 ? 9 : 12;
+    // If sequencing a motif from bar 1, follow its interval contour onto the current harmony/scale!
+    if (Number.isFinite(sequenceSemitoneHint) && sequenceSemitoneHint !== 0) {
+      const targetMidi = clamp(prevPitch.midi + sequenceSemitoneHint, minMidi, maxMidi);
+      const seqPool = isStrongBeat && chordPool.length ? chordPool : scalePool;
+      const closest = seqPool.reduce((best, p) => (
+        Math.abs(p.midi - targetMidi) < Math.abs(best.midi - targetMidi) ? p : best
+      ), seqPool[0]);
+      if (closest && closest.midi !== prevPitch.midi) return closest;
+    }
+
+    const baseMaxLeap = level === 1 ? 4 : level === 2 ? 5 : level <= 4 ? 7 : level <= 6 ? 9 : 12;
+    const maxLeap = melodicStyle === "arpeggiated"
+      ? Math.min(12, baseMaxLeap + 3)
+      : melodicStyle === "cantabile"
+      ? Math.max(3, baseMaxLeap - 2)
+      : baseMaxLeap;
 
     // Optional chromatic lower neighbor / passing tone on weak beats for Level 5+
-    if (allowChromatic && !isStrongBeat && level >= 5 && rng() < (level >= 7 ? 0.18 : 0.09)) {
+    const chromProb = melodicStyle === "ornamented"
+      ? (level >= 7 ? 0.28 : 0.16)
+      : (level >= 7 ? 0.16 : 0.08);
+    if (allowChromatic && !isStrongBeat && level >= 5 && rng() < chromProb) {
       const targetChordTone = chordPool.reduce((best, p) => (
         Math.abs(p.midi - prevPitch.midi) < Math.abs(best.midi - prevPitch.midi) ? p : best
       ), chordPool[0] || prevPitch);
@@ -1054,19 +1325,24 @@
     }
     if (!candidates.length) return prevPitch;
 
-    // Score each candidate for musicality: favor stepwise motion, contour continuity, staying near center
     const center = (minMidi + maxMidi) / 2;
     const weighted = candidates.map((p) => {
       const diff = p.midi - prevPitch.midi;
       const dist = Math.abs(diff);
-      let weight = dist <= 2 ? 6 : dist <= 4 ? 4 : dist <= 7 ? 1.8 : 0.7;
-      if (contourBias !== 0 && Math.sign(diff) === Math.sign(contourBias)) weight *= 1.8;
-      // Gently pull back toward center near range edges
-      if (prevPitch.midi > maxMidi - 3 && diff < 0) weight *= 2.5;
-      if (prevPitch.midi < minMidi + 3 && diff > 0) weight *= 2.5;
-      // Bonus for chord tone even on weak beat
-      if (chordPool.some((c) => c.midi === p.midi)) weight *= isStrongBeat ? 2.0 : 1.15;
-      // Small preference for staying close to register center
+      let weight;
+      if (melodicStyle === "arpeggiated") {
+        weight = (dist >= 3 && dist <= 7) ? 6 : dist <= 2 ? 2.5 : 1.5;
+      } else if (melodicStyle === "cantabile") {
+        weight = dist <= 2 ? 8 : dist <= 4 ? 3.5 : 0.9;
+      } else if (melodicStyle === "staccatoMotif" || melodicStyle === "syncopated") {
+        weight = dist <= 5 ? 5 : dist <= 8 ? 3 : 1.2;
+      } else {
+        weight = dist <= 2 ? 6 : dist <= 4 ? 4 : dist <= 7 ? 1.8 : 0.7;
+      }
+      if (contourBias !== 0 && Math.sign(diff) === Math.sign(contourBias)) weight *= 1.85;
+      if (prevPitch.midi > maxMidi - 3 && diff < 0) weight *= 2.6;
+      if (prevPitch.midi < minMidi + 3 && diff > 0) weight *= 2.6;
+      if (chordPool.some((c) => c.midi === p.midi)) weight *= isStrongBeat ? 2.1 : 1.15;
       weight *= Math.max(0.4, 1.2 - (Math.abs(p.midi - center) / 24));
       return { p, weight };
     });
@@ -1100,6 +1376,8 @@
       isFinalBar,
       addHarmonyIntervals,
       measureIndex,
+      melodicStyle,
+      sequenceContour,
       rng
     } = options;
 
@@ -1109,8 +1387,10 @@
     const expanded = expandRhythmPattern(rhythmPattern, `m${measureIndex}:${staff}:${voice}`);
 
     const events = [];
+    const emittedIntervals = [];
     let currentPitch = prevPitch;
     let dir = contourBias;
+    let noteCounter = 0;
 
     for (let idx = 0; idx < expanded.length; idx += 1) {
       const item = expanded[idx];
@@ -1151,6 +1431,9 @@
       } else {
         const beatSlots = meter.denominator === 8 ? 18 : 12;
         const isStrong = item.slot % beatSlots === 0;
+        const seqHint = (sequenceContour && noteCounter > 0 && noteCounter - 1 < sequenceContour.length)
+          ? sequenceContour[noteCounter - 1]
+          : null;
         chosenPitch = chooseNextMelodyPitch(
           currentPitch,
           realizedChord,
@@ -1161,15 +1444,20 @@
           minMidi,
           maxMidi,
           level >= 5,
-          rng
+          rng,
+          melodicStyle || "cantabile",
+          seqHint
         );
         if (currentPitch && chosenPitch.midi !== currentPitch.midi) {
           dir = Math.sign(chosenPitch.midi - currentPitch.midi);
-          // Occasional arch reversal so melodies don't hit ceilings monotonically
           if (rng() < 0.35) dir = -dir;
         }
       }
 
+      if (noteCounter > 0 && currentPitch) {
+        emittedIntervals.push(chosenPitch.midi - currentPitch.midi);
+      }
+      noteCounter += 1;
       currentPitch = chosenPitch;
 
       // Optional harmonic dyads / chords in RH on strong beats at higher levels
@@ -1233,7 +1521,7 @@
     }
 
     assignBeamsToVoiceEvents(events, meter.numerator, meter.denominator);
-    return { events, endPitch: currentPitch, contourBias: dir };
+    return { events, endPitch: currentPitch, contourBias: dir, intervals: emittedIntervals };
   }
 
   /**
@@ -1455,6 +1743,128 @@
         }
       }
     }
+    // Texture: Crisp March (classical / Schumann march bass + chords)
+    else if (texture === "march") {
+      if (meterKey === "4/4") {
+        pushNote(0, 12, [bass]);
+        pushNote(12, 12, upperBlock);
+        pushNote(24, 12, [bass]);
+        pushNote(36, 6, [mid]);
+        pushNote(42, 6, [top]);
+      } else if (meterKey === "2/4") {
+        pushNote(0, 6, [bass]);
+        pushNote(6, 6, upperBlock);
+        pushNote(12, 6, [mid]);
+        pushNote(18, 6, upperBlock);
+      } else if (meterKey === "3/4") {
+        pushNote(0, 12, [bass]);
+        pushNote(12, 6, [mid]);
+        pushNote(18, 6, [top]);
+        pushNote(24, 12, upperBlock);
+      } else {
+        pushNote(0, 12, [bass]);
+        pushNote(12, 6, upperBlock);
+        pushNote(18, 12, [mid]);
+        pushNote(30, 6, upperBlock);
+      }
+    }
+    // Texture: Walking Bass (Baroque / Jazz smooth quarter-note bass line)
+    else if (texture === "walking") {
+      const bassPool = scalePoolInRange(realizedChord.keyId, 36, 56, false);
+      const beatCount = Math.floor(measureSlots / 12);
+      const nextBassMidi = options.nextBassMidi ?? bass.midi;
+      let cur = bass;
+      for (let b = 0; b < beatCount; b += 1) {
+        if (b === 0) {
+          cur = bass;
+        } else if (b === beatCount - 1) {
+          // Stepwise approach tone into next bar's bass!
+          const approach = bassPool
+            .filter((p) => Math.abs(p.midi - nextBassMidi) >= 1 && Math.abs(p.midi - nextBassMidi) <= 3 && p.midi !== cur.midi)
+            .sort((a, b2) => Math.abs(a.midi - cur.midi) - Math.abs(b2.midi - cur.midi))[0];
+          cur = approach || top;
+        } else {
+          const target = b === 1 ? mid : top;
+          const stepCandidate = bassPool
+            .filter((p) => Math.abs(p.midi - cur.midi) >= 1 && Math.abs(p.midi - cur.midi) <= 4)
+            .sort((a, b2) => Math.abs(a.midi - target.midi) - Math.abs(b2.midi - target.midi))[0];
+          cur = stepCandidate || target;
+        }
+        pushNote(b * 12, 12, cur);
+      }
+    }
+    // Texture: Habanera / Tango syncopated bass groove
+    else if (texture === "habanera") {
+      if (meterKey === "4/4") {
+        pushNote(0, 18, [bass]);
+        pushNote(18, 6, [top]);
+        pushNote(24, 12, upperBlock);
+        pushNote(36, 12, [mid]);
+      } else if (meterKey === "2/4") {
+        pushNote(0, 9, [bass]);
+        pushNote(9, 3, [top]);
+        pushNote(12, 6, [mid]);
+        pushNote(18, 6, upperBlock);
+      } else if (meterKey === "3/4") {
+        pushNote(0, 18, [bass]);
+        pushNote(18, 6, [mid]);
+        pushNote(24, 12, upperBlock);
+      } else {
+        pushNote(0, 12, [bass]);
+        pushNote(12, 6, [top]);
+        pushNote(18, 12, upperBlock);
+        pushNote(30, 6, [mid]);
+      }
+    }
+    // Texture: Ostinato / Pedal pulse (Chopin Raindrop / Minimalist feel)
+    else if (texture === "ostinato") {
+      const pulse = [bass, top];
+      if (meterKey === "6/8") {
+        for (let i = 0; i < 6; i += 1) pushNote(i * 6, 6, i % 3 === 0 ? [bass, mid] : [top]);
+      } else if (meterKey === "3/4") {
+        pushNote(0, 6, bass);
+        pushNote(6, 6, mid);
+        pushNote(12, 6, top);
+        pushNote(18, 6, mid);
+        pushNote(24, 6, bass);
+        pushNote(30, 6, top);
+      } else if (meterKey === "2/4") {
+        pushNote(0, 6, pulse);
+        pushNote(6, 6, [mid]);
+        pushNote(12, 6, pulse);
+        pushNote(18, 6, [top]);
+      } else {
+        for (let i = 0; i < 8; i += 1) {
+          pushNote(i * 6, 6, i % 2 === 0 ? [bass] : [mid, top]);
+        }
+      }
+    }
+    // Texture: Chorale block harmony (stately hymnal / Bach-style homophony)
+    else if (texture === "chorale") {
+      const chordPitches = voicing.slice(0, 3);
+      if (meterKey === "4/4") {
+        pushNote(0, 24, chordPitches);
+        pushNote(24, 12, [bass, mid]);
+        pushNote(36, 12, [mid, top]);
+      } else if (meterKey === "3/4") {
+        pushNote(0, 24, chordPitches);
+        pushNote(24, 12, [bass, top]);
+      } else if (meterKey === "6/8") {
+        pushNote(0, 18, chordPitches);
+        pushNote(18, 18, [bass, mid]);
+      } else {
+        pushNote(0, 12, chordPitches);
+        pushNote(12, 12, [bass, top]);
+      }
+    }
+    // Texture: Flowing 16th-note Baroque / Etude arpeggio (Level 6-8)
+    else if (texture === "arpeggio16") {
+      const pat = [bass, mid, top, mid];
+      const count = Math.floor(measureSlots / 3);
+      for (let i = 0; i < count; i += 1) {
+        pushNote(i * 3, 3, pat[i % pat.length]);
+      }
+    }
     // Default fallback: steady quarter/half chords
     else {
       const beatCount = Math.floor(measureSlots / 12);
@@ -1467,29 +1877,39 @@
     return events;
   }
 
-  function chooseAccompanimentTexture(level, meter, rng) {
+  function chooseAccompanimentTexture(level, meter, rng, avoidTexture = "") {
     const meterKey = `${meter.numerator}/${meter.denominator}`;
-    if (level <= 3) return meterKey === "3/4" ? pick(["sustained", "waltz"], rng) : "sustained";
-    if (level === 4) {
-      if (meterKey === "3/4") return pick(["waltz", "broken"], rng);
-      if (meterKey === "6/8") return pick(["broken", "waltz"], rng);
-      return pick(["alberti", "broken"], rng);
+    let pool;
+    if (level <= 3) {
+      if (meterKey === "3/4") pool = ["sustained", "waltz", "chorale"];
+      else if (meterKey === "2/4") pool = ["sustained", "march", "chorale"];
+      else pool = ["sustained", "chorale", "march", "walking"];
+    } else if (level === 4) {
+      if (meterKey === "3/4") pool = ["waltz", "broken", "ostinato", "chorale"];
+      else if (meterKey === "6/8") pool = ["broken", "waltz", "ostinato", "chorale"];
+      else if (meterKey === "2/4") pool = ["march", "alberti", "broken", "ostinato"];
+      else pool = ["alberti", "broken", "walking", "march", "ostinato", "chorale"];
+    } else if (level === 5) {
+      if (meterKey === "3/4") pool = ["waltz", "broken", "romantic", "ostinato", "habanera"];
+      else if (meterKey === "6/8") pool = ["broken", "waltz", "ostinato", "romantic"];
+      else if (meterKey === "2/4") pool = ["march", "habanera", "alberti", "broken"];
+      else pool = ["alberti", "broken", "waltz", "walking", "habanera", "ostinato", "chorale"];
+    } else if (level === 6) {
+      if (meterKey === "3/4") pool = ["waltz", "polyphonic", "broken", "romantic", "habanera"];
+      else if (meterKey === "6/8") pool = ["broken", "romantic", "ostinato", "waltz"];
+      else if (meterKey === "2/4") pool = ["march", "habanera", "arpeggio16", "broken"];
+      else pool = ["polyphonic", "triplets", "broken", "alberti", "walking", "habanera", "arpeggio16"];
+    } else if (level === 7) {
+      if (meterKey === "6/8") pool = ["romantic", "broken", "waltz", "ostinato"];
+      else if (meterKey === "2/4") pool = ["arpeggio16", "habanera", "romantic", "march"];
+      else pool = ["romantic", "polyphonic", "triplets", "broken", "walking", "habanera", "arpeggio16", "ostinato"];
+    } else {
+      if (meterKey === "6/8") pool = ["romantic", "broken", "polyphonic", "ostinato"];
+      else if (meterKey === "2/4") pool = ["arpeggio16", "romantic", "habanera", "polyphonic"];
+      else pool = ["romantic", "polyphonic", "triplets", "broken", "arpeggio16", "walking", "habanera"];
     }
-    if (level === 5) {
-      if (meterKey === "3/4") return pick(["waltz", "broken", "romantic"], rng);
-      if (meterKey === "6/8") return pick(["broken", "waltz"], rng);
-      return pick(["alberti", "broken", "waltz"], rng);
-    }
-    if (level === 6) {
-      if (meterKey === "3/4") return pick(["waltz", "polyphonic", "broken"], rng);
-      return pick(["polyphonic", "triplets", "broken", "alberti"], rng);
-    }
-    if (level === 7) {
-      if (meterKey === "6/8") return pick(["romantic", "broken", "waltz"], rng);
-      return pick(["romantic", "polyphonic", "triplets", "broken"], rng);
-    }
-    if (meterKey === "6/8") return pick(["romantic", "broken", "polyphonic"], rng);
-    return pick(["romantic", "polyphonic", "triplets", "broken"], rng);
+    const filtered = avoidTexture ? pool.filter((t) => t !== avoidTexture) : pool;
+    return pick(filtered.length ? filtered : pool, rng);
   }
 
   // ============================================================================
@@ -1914,6 +2334,476 @@
           lh: [[0,12,[0,4]],[12,12,[-3,4]],[24,24,[0,4]]]
         }
       ]
+    },
+
+    // =========================================================================
+    // EXPANDED REPERTOIRE LIBRARY (Levels 1-8, Major & Minor, 4/4, 3/4, 6/8, 2/4)
+    // =========================================================================
+
+    // --- LEVEL 1-2 ADDITIONS (1 Hand) ---
+    {
+      id: "vivaldi-spring",
+      title: "Spring — The Four Seasons (Theme)",
+      composer: "Vivaldi",
+      minLevel: 1,
+      maxLevel: 2,
+      mode: "major",
+      hands: 1,
+      meter: { numerator: 4, denominator: 4 },
+      rhOctave: 4,
+      bars: [
+        { rh: [[0,12,2],[12,12,2],[24,12,2],[36,12,1]] },
+        { rh: [[0,12,0],[12,24,4],[36,12,3]] },
+        { rh: [[0,12,2],[12,12,2],[24,12,2],[36,12,1]] },
+        { rh: [[0,12,0],[12,24,4],[36,12,null]] }
+      ]
+    },
+    {
+      id: "grieg-morning",
+      title: "Morning Mood (Peer Gynt)",
+      composer: "Grieg",
+      minLevel: 1,
+      maxLevel: 2,
+      mode: "major",
+      hands: 1,
+      meter: { numerator: 3, denominator: 4 },
+      rhOctave: 4,
+      bars: [
+        { rh: [[0,12,4],[12,12,2],[24,12,1]] },
+        { rh: [[0,12,0],[12,12,1],[24,12,2]] },
+        { rh: [[0,12,4],[12,12,2],[24,12,1]] },
+        { rh: [[0,24,0],[24,12,1]] }
+      ]
+    },
+    {
+      id: "brahms-lullaby",
+      title: "Lullaby (Wiegenlied Op. 49)",
+      composer: "Brahms",
+      minLevel: 2,
+      maxLevel: 2,
+      mode: "major",
+      hands: 1,
+      meter: { numerator: 3, denominator: 4 },
+      rhOctave: 4,
+      bars: [
+        { rh: [[0,12,null],[12,6,2],[18,6,2],[24,12,4]] },
+        { rh: [[0,12,null],[12,6,2],[18,6,2],[24,12,4]] },
+        { rh: [[0,6,2],[6,6,4],[12,12,7],[24,12,6]] },
+        { rh: [[0,12,5],[12,12,5],[24,12,4]] }
+      ]
+    },
+    {
+      id: "greensleeves-1h",
+      title: "Greensleeves (Folk Melody)",
+      composer: "Traditional",
+      minLevel: 2,
+      maxLevel: 2,
+      mode: "minor",
+      hands: 1,
+      meter: { numerator: 3, denominator: 4 },
+      rhOctave: 4,
+      bars: [
+        { rh: [[0,24,2],[24,12,3]] },
+        { rh: [[0,18,4],[18,6,5],[24,12,4]] },
+        { rh: [[0,24,3],[24,12,1]] },
+        { rh: [[0,18,-1],[18,6,0],[24,12,1]] },
+        { rh: [[0,24,2],[24,12,0]] },
+        { rh: [[0,18,0],[18,6,[[-1,1]]],[24,12,0]] },
+        { rh: [[0,24,1],[24,12,-1]] },
+        { rh: [[0,36,0]] }
+      ]
+    },
+    {
+      id: "tchaikovsky-swan",
+      title: "Swan Lake (Opening Theme)",
+      composer: "Tchaikovsky",
+      minLevel: 2,
+      maxLevel: 2,
+      mode: "minor",
+      hands: 1,
+      meter: { numerator: 4, denominator: 4 },
+      rhOctave: 4,
+      bars: [
+        { rh: [[0,24,4],[24,6,0],[30,6,1],[36,6,2],[42,6,3]] },
+        { rh: [[0,18,4],[18,6,2],[24,24,4]] },
+        { rh: [[0,18,4],[18,6,2],[24,24,4]] },
+        { rh: [[0,12,0],[12,12,2],[24,24,0]] }
+      ]
+    },
+    {
+      id: "bach-bourree-1h",
+      title: "Bourrée in E minor (Melody)",
+      composer: "J. S. Bach",
+      minLevel: 2,
+      maxLevel: 2,
+      mode: "minor",
+      hands: 1,
+      meter: { numerator: 2, denominator: 4 },
+      rhOctave: 4,
+      bars: [
+        { rh: [[0,6,0],[6,6,1],[12,12,2]] },
+        { rh: [[0,6,1],[6,6,0],[12,12,-1]] },
+        { rh: [[0,6,0],[6,6,1],[12,6,2],[18,6,3]] },
+        { rh: [[0,12,4],[12,12,0]] }
+      ]
+    },
+
+    // --- LEVEL 3-4 ADDITIONS (2 Hands) ---
+    {
+      id: "pachelbel-canon-2h",
+      title: "Canon in D (Phrase)",
+      composer: "Pachelbel",
+      minLevel: 3,
+      maxLevel: 4,
+      mode: "major",
+      hands: 2,
+      meter: { numerator: 4, denominator: 4 },
+      rhOctave: 4,
+      lhOctave: 3,
+      bars: [
+        { rh: [[0,24,2],[24,24,1]], lh: [[0,24,[0,4]],[24,24,[-3,1]]] },
+        { rh: [[0,24,0],[24,24,-1]], lh: [[0,24,[-2,2]],[24,24,[-5,2]]] },
+        { rh: [[0,24,-2],[24,24,-3]], lh: [[0,24,[-4,0]],[24,24,[-7,0]]] },
+        { rh: [[0,24,-2],[24,24,-1]], lh: [[0,24,[-4,0]],[24,24,[-3,1]]] }
+      ]
+    },
+    {
+      id: "bach-musette-d",
+      title: "Musette in D (BWV Anh. 126)",
+      composer: "J. S. Bach",
+      minLevel: 3,
+      maxLevel: 4,
+      mode: "major",
+      hands: 2,
+      meter: { numerator: 2, denominator: 4 },
+      rhOctave: 4,
+      lhOctave: 3,
+      bars: [
+        { rh: [[0,6,4],[6,6,5],[12,6,4],[18,6,3]], lh: [[0,12,0],[12,12,0]] },
+        { rh: [[0,6,2],[6,6,3],[12,12,4]], lh: [[0,12,0],[12,12,0]] },
+        { rh: [[0,6,3],[6,6,2],[12,6,1],[18,6,0]], lh: [[0,12,0],[12,12,-3]] },
+        { rh: [[0,12,1],[12,12,0]], lh: [[0,12,-3],[12,12,0]] }
+      ]
+    },
+    {
+      id: "schumann-march",
+      title: "Soldier's March (Op. 68 No. 2)",
+      composer: "Schumann",
+      minLevel: 3,
+      maxLevel: 4,
+      mode: "major",
+      hands: 2,
+      meter: { numerator: 2, denominator: 4 },
+      rhOctave: 4,
+      lhOctave: 3,
+      bars: [
+        { rh: [[0,12,[0,2]],[12,12,[2,4]]], lh: [[0,12,0],[12,12,0]] },
+        { rh: [[0,6,[4,7]],[6,6,[3,5]],[12,12,[2,4]]], lh: [[0,12,0],[12,12,0]] },
+        { rh: [[0,12,[1,3]],[12,12,[1,4]]], lh: [[0,12,-3],[12,12,-3]] },
+        { rh: [[0,12,[2,4]],[12,12,null]], lh: [[0,12,0],[12,12,null]] }
+      ]
+    },
+    {
+      id: "burgmuller-arabesque",
+      title: "Arabesque (Op. 100 No. 2)",
+      composer: "Burgmüller",
+      minLevel: 3,
+      maxLevel: 4,
+      mode: "minor",
+      hands: 2,
+      meter: { numerator: 2, denominator: 4 },
+      rhOctave: 4,
+      lhOctave: 3,
+      bars: [
+        { rh: [[0,24,null]], lh: [[0,12,[0,2,4]],[12,12,[0,2,4]]] },
+        { rh: [[0,3,0],[3,3,1],[6,3,2],[9,3,3],[12,6,4],[18,6,4]], lh: [[0,12,[0,2,4]],[12,12,[0,2,4]]] },
+        { rh: [[0,6,5],[6,6,4],[12,6,3],[18,6,2]], lh: [[0,12,[1,3,5]],[12,12,[0,2,4]]] },
+        { rh: [[0,12,1],[12,12,0]], lh: [[0,12,[-3,1,4]],[12,12,[0,2,4]]] }
+      ]
+    },
+    {
+      id: "petzold-minuet-gm",
+      title: "Minuet in G minor (BWV Anh. 115)",
+      composer: "Petzold / Bach",
+      minLevel: 3,
+      maxLevel: 4,
+      mode: "minor",
+      hands: 2,
+      meter: { numerator: 3, denominator: 4 },
+      rhOctave: 4,
+      lhOctave: 3,
+      bars: [
+        { rh: [[0,12,4],[12,12,5],[24,12,4]], lh: [[0,24,[0,2]],[24,12,0]] },
+        { rh: [[0,12,3],[12,12,2],[24,12,1]], lh: [[0,24,[1,3]],[24,12,-1]] },
+        { rh: [[0,12,2],[12,6,3],[18,6,2],[24,6,1],[30,6,0]], lh: [[0,24,[0,2]],[24,12,-3]] },
+        { rh: [[0,36,1]], lh: [[0,12,-3],[12,12,-1],[24,12,1]] }
+      ]
+    },
+    {
+      id: "beethoven-elise",
+      title: "Für Elise (Opening Motif)",
+      composer: "Beethoven",
+      minLevel: 4,
+      maxLevel: 5,
+      mode: "minor",
+      hands: 2,
+      meter: { numerator: 3, denominator: 4 },
+      rhOctave: 5,
+      lhOctave: 3,
+      bars: [
+        { rh: [[0,6,4],[6,6,[[3,1]]],[12,6,4],[18,6,[[3,1]]],[24,6,4],[30,6,1]], lh: [[0,36,null]] },
+        { rh: [[0,6,3],[6,6,2],[12,12,0],[24,6,-5],[30,6,-3]], lh: [[0,12,null],[12,6,-7],[18,6,-3],[24,12,0]] },
+        { rh: [[0,6,0],[6,6,1],[12,12,1],[24,6,-3],[30,6,[[ -1, 1 ]]]], lh: [[0,12,null],[12,6,-10],[18,6,-3],[24,12,-1]] },
+        { rh: [[0,6,1],[6,6,2],[12,24,0]], lh: [[0,12,null],[12,6,-7],[18,6,-3],[24,12,0]] }
+      ]
+    },
+    {
+      id: "beethoven-sonatina-68",
+      title: "Pastoral Sonatina (6/8)",
+      composer: "Beethoven (Style)",
+      minLevel: 4,
+      maxLevel: 5,
+      mode: "major",
+      hands: 2,
+      meter: { numerator: 6, denominator: 8 },
+      rhOctave: 4,
+      lhOctave: 3,
+      bars: [
+        { rh: [[0,12,4],[12,6,2],[18,12,0],[30,6,2]], lh: [[0,6,0],[6,6,4],[12,6,2],[18,6,0],[24,6,4],[30,6,2]] },
+        { rh: [[0,12,3],[12,6,1],[18,18,4]], lh: [[0,6,-3],[6,6,4],[12,6,1],[18,6,0],[24,6,4],[30,6,2]] },
+        { rh: [[0,6,5],[6,6,4],[12,6,3],[18,6,2],[24,6,1],[30,6,0]], lh: [[0,18,[3,5]],[18,18,[0,4]]] },
+        { rh: [[0,12,1],[12,6,-1],[18,18,0]], lh: [[0,18,[-3,1]],[18,18,[0,4]]] }
+      ]
+    },
+
+    // --- LEVEL 5-6 ADDITIONS (Romantic, Ragtime, Counterpoint, Pedal) ---
+    {
+      id: "chopin-waltz-am",
+      title: "Waltz in A minor (B. 150)",
+      composer: "Chopin",
+      minLevel: 5,
+      maxLevel: 6,
+      mode: "minor",
+      hands: 2,
+      meter: { numerator: 3, denominator: 4 },
+      rhOctave: 4,
+      lhOctave: 3,
+      bars: [
+        { rh: [[0,12,2],[12,12,4],[24,12,7]], lh: [[0,12,-7],[12,12,[0,2,4]],[24,12,[0,2,4]]] },
+        { rh: [[0,18,6],[18,6,5],[24,12,4]], lh: [[0,12,-4],[12,12,[0,3,5]],[24,12,[0,3,5]]] },
+        { rh: [[0,12,5],[12,6,4],[18,6,3],[24,12,2]], lh: [[0,12,-6],[12,12,[1,3,5]],[24,12,[1,3,5]]] },
+        { rh: [[0,24,1],[24,12,0]], lh: [[0,12,-3],[12,12,[[-1,1],1,4]],[24,12,[0,2,4]]] }
+      ]
+    },
+    {
+      id: "joplin-entertainer",
+      title: "The Entertainer (Ragtime Motif)",
+      composer: "Scott Joplin",
+      minLevel: 5,
+      maxLevel: 6,
+      mode: "major",
+      hands: 2,
+      meter: { numerator: 2, denominator: 4 },
+      rhOctave: 4,
+      lhOctave: 3,
+      bars: [
+        { rh: [[0,6,1],[6,6,[[1,1]]],[12,6,2],[18,6,7]], lh: [[0,12,0],[12,12,[0,2,4]]] },
+        { rh: [[0,6,2],[6,6,7],[12,6,2],[18,6,7]], lh: [[0,12,-3],[12,12,[0,2,4]]] },
+        { rh: [[0,6,7],[6,6,8],[12,6,[[8,1]]],[18,6,9]], lh: [[0,12,3],[12,12,[0,3,5]]] },
+        { rh: [[0,6,7],[6,6,8],[12,12,7]], lh: [[0,12,-3],[12,12,[0,2,4]]] }
+      ]
+    },
+    {
+      id: "chopin-raindrop",
+      title: "Raindrop Prelude (Op. 28 No. 15 Texture)",
+      composer: "Chopin",
+      minLevel: 5,
+      maxLevel: 6,
+      mode: "major",
+      hands: 2,
+      meter: { numerator: 4, denominator: 4 },
+      rhOctave: 4,
+      lhOctave: 3,
+      bars: [
+        { rh: [[0,18,2],[18,6,0],[24,24,4]], lh: [[0,6,4],[6,6,4],[12,6,[0,4]],[18,6,4],[24,6,[2,4]],[30,6,4],[36,6,[0,4]],[42,6,4]] },
+        { rh: [[0,18,3],[18,6,1],[24,24,2]], lh: [[0,6,4],[6,6,4],[12,6,[1,4]],[18,6,4],[24,6,[0,4]],[30,6,4],[36,6,[2,4]],[42,6,4]] },
+        { rh: [[0,12,5],[12,6,4],[18,6,3],[24,12,2],[36,12,1]], lh: [[0,6,4],[6,6,4],[12,6,[3,4]],[18,6,4],[24,6,[1,4]],[30,6,4],[36,6,[-1,4]],[42,6,4]] },
+        { rh: [[0,24,2],[24,24,0]], lh: [[0,6,4],[6,6,4],[12,6,[0,4]],[18,6,4],[24,24,[0,2,4]]] }
+      ]
+    },
+    {
+      id: "bach-invention-4",
+      title: "Two-Part Invention No. 4 (D minor Motif)",
+      composer: "J. S. Bach",
+      minLevel: 5,
+      maxLevel: 6,
+      mode: "minor",
+      hands: 2,
+      meter: { numerator: 3, denominator: 4 },
+      rhOctave: 4,
+      lhOctave: 3,
+      bars: [
+        { rh: [[0,6,0],[6,6,1],[12,6,2],[18,6,3],[24,6,4],[30,6,5]], lh: [[0,36,null]] },
+        { rh: [[0,6,[[ -1, 1 ]]],[6,6,4],[12,6,3],[18,6,2],[24,6,1],[30,6,0]], lh: [[0,6,0],[6,6,1],[12,6,2],[18,6,3],[24,6,4],[30,6,5]] },
+        { rh: [[0,12,4],[12,12,2],[24,12,0]], lh: [[0,6,[[-1,1]]],[6,6,4],[12,6,3],[18,6,2],[24,6,1],[30,6,0]] },
+        { rh: [[0,12,1],[12,12,[[-1,1]]],[24,12,0]], lh: [[0,12,3],[12,12,4],[24,12,0]] }
+      ]
+    },
+    {
+      id: "mozart-alla-turca",
+      title: "Rondo Alla Turca (K.331 Motif)",
+      composer: "Mozart",
+      minLevel: 5,
+      maxLevel: 6,
+      mode: "minor",
+      hands: 2,
+      meter: { numerator: 2, denominator: 4 },
+      rhOctave: 4,
+      lhOctave: 3,
+      bars: [
+        { rh: [[0,3,1],[3,3,0],[6,3,[[-1,1]]],[9,3,0],[12,12,2]], lh: [[0,12,null],[12,6,0],[18,6,[2,4]]] },
+        { rh: [[0,3,3],[3,3,2],[6,3,[[1,1]]],[9,3,2],[12,12,4]], lh: [[0,12,null],[12,6,0],[18,6,[2,4]]] },
+        { rh: [[0,3,5],[3,3,4],[6,3,[[3,1]]],[9,3,4],[12,6,7],[18,6,6]], lh: [[0,12,null],[12,6,3],[18,6,[5,7]]] },
+        { rh: [[0,6,5],[6,6,4],[12,12,2]], lh: [[0,6,4],[6,6,[[-1,1],1]],[12,12,[0,2]]] }
+      ]
+    },
+    {
+      id: "schumann-traumerei",
+      title: "Träumerei (Op. 15 No. 7 Phrase)",
+      composer: "Schumann",
+      minLevel: 5,
+      maxLevel: 6,
+      mode: "major",
+      hands: 2,
+      meter: { numerator: 4, denominator: 4 },
+      rhOctave: 4,
+      lhOctave: 3,
+      bars: [
+        { rh: [[0,12,0],[12,24,2],[36,12,4]], lh: [[0,12,null],[12,12,[0,2]],[24,24,[0,4]]] },
+        { rh: [[0,18,7],[18,6,6],[24,12,5],[36,12,4]], lh: [[0,24,[3,5]],[24,24,[1,4]]] },
+        { rh: [[0,12,3],[12,6,2],[18,6,1],[24,12,2],[36,12,0]], lh: [[0,24,[-1,3]],[24,24,[0,2]]] },
+        { rh: [[0,24,1],[24,24,0]], lh: [[0,24,[-3,1,3]],[24,24,[0,2,4]]] }
+      ]
+    },
+
+    // --- LEVEL 7-8 ADDITIONS (Impressionist, Jazz, Romantic Concert) ---
+    {
+      id: "debussy-arabesque-1",
+      title: "Arabesque No. 1 (Triplet Flow)",
+      composer: "Debussy",
+      minLevel: 6,
+      maxLevel: 8,
+      mode: "major",
+      hands: 2,
+      meter: { numerator: 4, denominator: 4 },
+      rhOctave: 4,
+      lhOctave: 3,
+      bars: [
+        {
+          rh: [
+            [0,4,0,{tuplet:"start"}],[4,4,2,{tuplet:"mid"}],[8,4,4,{tuplet:"stop"}],
+            [12,4,7,{tuplet:"start"}],[16,4,6,{tuplet:"mid"}],[20,4,4,{tuplet:"stop"}],
+            [24,4,5,{tuplet:"start"}],[28,4,4,{tuplet:"mid"}],[32,4,2,{tuplet:"stop"}],
+            [36,4,4,{tuplet:"start"}],[40,4,2,{tuplet:"mid"}],[44,4,1,{tuplet:"stop"}]
+          ],
+          lh: [[0,24,[0,4]],[24,24,[1,5]]]
+        },
+        {
+          rh: [
+            [0,4,2,{tuplet:"start"}],[4,4,4,{tuplet:"mid"}],[8,4,7,{tuplet:"stop"}],
+            [12,4,9,{tuplet:"start"}],[16,4,7,{tuplet:"mid"}],[20,4,5,{tuplet:"stop"}],
+            [24,4,4,{tuplet:"start"}],[28,4,2,{tuplet:"mid"}],[32,4,1,{tuplet:"stop"}],
+            [36,12,0]
+          ],
+          lh: [[0,24,[2,6]],[24,24,[0,4]]]
+        },
+        {
+          rh: [[0,12,[2,4,7]],[12,12,[1,3,6]],[24,12,[0,2,5]],[36,12,[-1,1,4]]],
+          lh: [[0,12,[-2,2]],[12,12,[-3,1]],[24,12,[-4,0]],[36,12,[-3,1]]]
+        },
+        {
+          rh: [[0,24,[0,2,4]],[24,24,[0,4,7]]],
+          lh: [[0,48,[0,4]]]
+        }
+      ]
+    },
+    {
+      id: "jazz-autumn-ii-v-i",
+      title: "Jazz Ballad (ii7–V7–Imaj7)",
+      composer: "Jazz Study",
+      minLevel: 6,
+      maxLevel: 8,
+      mode: "minor",
+      hands: 2,
+      meter: { numerator: 4, denominator: 4 },
+      rhOctave: 4,
+      lhOctave: 3,
+      bars: [
+        {
+          rh: [[0,12,[3,5]],[12,6,4],[18,6,3],[24,18,[2,4]],[42,6,1]],
+          lh: [[0,12,3],[12,12,[5,7,9]],[24,12,4],[36,12,[6,8,10]]]
+        },
+        {
+          rh: [[0,12,[2,4,6]],[12,6,5],[18,6,4],[24,24,[0,2,4]]],
+          lh: [[0,12,2],[12,12,[4,6,8]],[24,24,[0,2,4]]]
+        },
+        {
+          rh: [[0,6,1],[6,6,2],[12,6,3],[18,6,4],[24,12,[1,5]],[36,12,[[-1,1],4]]],
+          lh: [[0,24,[1,3,5]],[24,24,[-3,1,4]]]
+        },
+        {
+          rh: [[0,18,[2,4,7]],[18,6,5],[24,24,[0,2,4]]],
+          lh: [[0,24,[0,2,4]],[24,24,[0,4]]]
+        }
+      ]
+    },
+    {
+      id: "brahms-intermezzo-style",
+      title: "Romantic Intermezzo (Op. 118 Style)",
+      composer: "Brahms (Style)",
+      minLevel: 7,
+      maxLevel: 8,
+      mode: "major",
+      hands: 2,
+      meter: { numerator: 3, denominator: 4 },
+      rhOctave: 4,
+      lhOctave: 3,
+      bars: [
+        { rh: [[0,12,[2,4]],[12,12,[1,3]],[24,12,[0,2]]], lh: [[0,6,0],[6,6,4],[12,6,2],[18,6,4],[24,6,0],[30,6,4]] },
+        { rh: [[0,18,[3,5]],[18,6,4],[24,12,[2,4]]], lh: [[0,6,-2],[6,6,3],[12,6,5],[18,6,3],[24,6,0],[30,6,4]] },
+        { rh: [[0,12,[4,6]],[12,6,[[3,1]]],[18,6,4],[24,12,[2,5]]], lh: [[0,6,1],[6,6,5],[12,6,3],[18,6,5],[24,6,-3],[30,6,1]] },
+        { rh: [[0,24,[2,4,7]],[24,12,[0,2,4]]], lh: [[0,12,0],[12,24,[0,2,4]]] }
+      ]
+    },
+    {
+      id: "chopin-etude-runs",
+      title: "Concert Study (16th-Note Arpeggio)",
+      composer: "Chopin (Style)",
+      minLevel: 7,
+      maxLevel: 8,
+      mode: "minor",
+      hands: 2,
+      meter: { numerator: 4, denominator: 4 },
+      rhOctave: 4,
+      lhOctave: 2,
+      bars: [
+        {
+          rh: [[0,3,0],[3,3,2],[6,3,4],[9,3,7],[12,3,6],[15,3,4],[18,3,2],[21,3,0],[24,3,1],[27,3,3],[30,3,5],[33,3,7],[36,3,5],[39,3,3],[42,3,1],[45,3,0]],
+          lh: [[0,24,[0,4,7]],[24,24,[1,5,7]]]
+        },
+        {
+          rh: [[0,3,[[-1,1]]],[3,3,1],[6,3,4],[9,3,6],[12,3,7],[15,3,6],[18,3,4],[21,3,1],[24,3,0],[27,3,2],[30,3,4],[33,3,7],[36,12,[2,4,7]]],
+          lh: [[0,24,[-3,1,4]],[24,24,[0,4,7]]]
+        },
+        {
+          rh: [[0,3,3],[3,3,5],[6,3,7],[9,3,10],[12,3,9],[15,3,7],[18,3,5],[21,3,3],[24,3,2],[27,3,4],[30,3,7],[33,3,9],[36,3,7],[39,3,4],[42,3,2],[45,3,1]],
+          lh: [[0,24,[3,5,7]],[24,24,[0,4,7]]]
+        },
+        {
+          rh: [[0,6,[1,4]],[6,6,[[-1,1],4]],[12,12,[0,2,4]],[24,24,[0,4,7]]],
+          lh: [[0,12,[-3,1]],[12,36,[0,4,7]]]
+        }
+      ]
     }
   ];
 
@@ -2042,6 +2932,38 @@
     return measures;
   }
 
+  function compositionCharacterTitle(texture, melodicStyle, meter, keyName, levelDef, staffMode) {
+    if (staffMode !== "grand") {
+      const oneHandNames = {
+        cantabile: "Lyrical Melody",
+        sequence: "Baroque Air",
+        arpeggiated: "Melodic Etude",
+        staccatoMotif: "Playful Dance",
+        ornamented: "Cantabile Study",
+        syncopated: "Syncopated Line"
+      };
+      return `${oneHandNames[melodicStyle] || "Melody"} in ${keyName}`;
+    }
+    const meterKey = `${meter.numerator}/${meter.denominator}`;
+    const byTexture = {
+      alberti: "Classical Sonatina",
+      waltz: meterKey === "3/4" ? "Lyrical Waltz" : "Ballad",
+      march: "March",
+      walking: "Baroque Promenade",
+      habanera: "Habanera Sketch",
+      ostinato: "Prelude",
+      chorale: "Chorale Study",
+      arpeggio16: "Etude",
+      triplets: "Nocturne",
+      polyphonic: "Two-Part Invention",
+      romantic: "Romantic Intermezzo",
+      broken: meterKey === "6/8" ? "Barcarolle" : "Caprice",
+      sustained: "Lyrical Piece"
+    };
+    const formName = byTexture[texture] || levelDef.name;
+    return `${formName} in ${keyName}`;
+  }
+
   /**
    * Generate a full musical sight-reading score for any difficulty level (1-8).
    * Options:
@@ -2073,16 +2995,22 @@
     let prevBassMidi = 46;
     let contourBias = rng() < 0.5 ? 1 : -1;
     let usedFragments = [];
+    const usedFragmentIds = new Set();
+    let lastProgSig = "";
+    let lastTexture = "";
+    let lastMelodicStyle = "";
+    let openingTexture = "";
+    let openingMelodicStyle = "";
+    let openingMeter = currentMeter;
 
-    const matchingFragments = (modeFilter) => CLASSICAL_FRAGMENTS.filter((f) => (
+    const matchingFragments = (modeFilter, allowRepeats = false) => CLASSICAL_FRAGMENTS.filter((f) => (
       levelNum >= f.minLevel
       && levelNum <= f.maxLevel
       && (levelDef.hands === f.hands)
       && (!modeFilter || f.mode === modeFilter)
+      && (allowRepeats || !usedFragmentIds.has(f.id))
     ));
 
-    // Decide how many phrases (4 bars each) to build
-    const totalPhrases = Math.max(1, Math.floor(measureCount / 4));
     let phraseIdx = 0;
 
     while (measures.length < measureCount) {
@@ -2093,18 +3021,25 @@
       // Determine whether this phrase uses a curated classical fragment
       const wantFragment = (
         sourceMode === "repertoire"
-        || (sourceMode === "mixed" && rng() < 0.42)
+        || (sourceMode === "mixed" && rng() < 0.40)
       );
 
       if (wantFragment && barsRemaining >= 4) {
         const spec = keySpec(currentKeyId);
-        let candidates = matchingFragments(spec.mode).filter((f) => f.bars.length <= barsRemaining);
+        let candidates = matchingFragments(spec.mode, false).filter((f) => f.bars.length <= barsRemaining);
         if (!candidates.length && options.keyId === "auto") {
-          candidates = matchingFragments(null).filter((f) => f.bars.length <= barsRemaining);
+          candidates = matchingFragments(null, false).filter((f) => f.bars.length <= barsRemaining);
+        }
+        // In pure repertoire mode, only allow repeats after exhausting all unique fragments
+        if (!candidates.length && sourceMode === "repertoire") {
+          candidates = matchingFragments(spec.mode, true).filter((f) => f.bars.length <= barsRemaining);
+          if (!candidates.length) {
+            candidates = matchingFragments(null, true).filter((f) => f.bars.length <= barsRemaining);
+          }
         }
         if (candidates.length) {
           const frag = pick(candidates, rng);
-          // Match key mode if needed
+          usedFragmentIds.add(frag.id);
           let fragKey = currentKeyId;
           if (keySpec(fragKey).mode !== frag.mode) {
             const matchingKeys = levelDef.keys.filter((k) => keySpec(k).mode === frag.mode);
@@ -2125,12 +3060,11 @@
       let modulatedHere = false;
       let meterChangedHere = false;
 
-      // Mid-piece key signature modulation for Level 6+
+      // Mid-piece key signature modulation for Level 6+ (and occasional relative-key B-section in 32-bar Level 5)
       if (!isFirstPhrase && levelNum >= 6 && (phraseIdx % 2 === 1 || levelNum >= 8)) {
-        const shouldModulate = levelNum >= 8 ? rng() < 0.75 : levelNum === 7 ? rng() < 0.65 : rng() < 0.6;
+        const shouldModulate = levelNum >= 8 ? rng() < 0.78 : levelNum === 7 ? rng() < 0.68 : rng() < 0.62;
         if (shouldModulate) {
-          if (isLastPhrase && currentKeyId !== initialKeyId && rng() < 0.65) {
-            // Return home to tonic key for satisfying formal closure!
+          if (isLastPhrase && currentKeyId !== initialKeyId && rng() < 0.7) {
             currentKeyId = initialKeyId;
             modulatedHere = true;
           } else {
@@ -2144,8 +3078,8 @@
         }
       }
 
-      // Optional mid-piece meter change for Level 7+
-      if (!isFirstPhrase && levelNum >= 7 && levelDef.meters.length > 1 && rng() < 0.35) {
+      // Optional mid-piece meter change for Level 7+ (or contrasting episode on page 3 of a 32-bar Level 6 piece)
+      if (!isFirstPhrase && levelNum >= 7 && levelDef.meters.length > 1 && rng() < 0.42) {
         const otherMeters = levelDef.meters.filter(
           (m) => m.numerator !== currentMeter.numerator || m.denominator !== currentMeter.denominator
         );
@@ -2156,16 +3090,35 @@
       }
 
       const phraseBars = Math.min(4, barsRemaining);
-      const chords = choosePhraseChords(currentKeyId, levelNum, isLastPhrase, rng);
-      const texture = chooseAccompanimentTexture(levelNum, currentMeter, rng);
-      // Motivic coherence: reuse the same rhythmic motif in bars 1 & 2 (or 1 & 3) of the phrase!
+      const { chords, signature: progSig } = choosePhraseChords(
+        currentKeyId,
+        levelNum,
+        isLastPhrase,
+        rng,
+        lastProgSig
+      );
+      lastProgSig = progSig;
+
+      // Shift texture & melodic character across phrases so 4-page pieces evolve like real multi-section works!
+      const texture = chooseAccompanimentTexture(levelNum, currentMeter, rng, lastTexture);
+      const melodicStyle = chooseMelodicStyle(levelNum, currentMeter, rng, lastMelodicStyle);
+      lastTexture = texture;
+      lastMelodicStyle = melodicStyle;
+      if (!openingTexture) {
+        openingTexture = texture;
+        openingMelodicStyle = melodicStyle;
+        openingMeter = currentMeter;
+      }
+
       const motifRhythmA = pickRhythmPattern(currentMeter, levelNum, rng);
-      const motifRhythmB = pickRhythmPattern(currentMeter, levelNum, rng);
+      let motifRhythmB = pickRhythmPattern(currentMeter, levelNum, rng);
+      if (JSON.stringify(motifRhythmB) === JSON.stringify(motifRhythmA)) {
+        motifRhythmB = pickRhythmPattern(currentMeter, levelNum, rng);
+      }
 
       const spec = keySpec(currentKeyId);
       const measureSlots = currentMeter.numerator * (4 / currentMeter.denominator) * SLOTS_PER_QUARTER;
 
-      // Pitch range per level & staff
       let melodyMin;
       let melodyMax;
       if (staffMode === "bass") {
@@ -2176,24 +3129,37 @@
         melodyMax = levelNum === 1 ? 69 : levelNum === 2 ? 74 : levelNum <= 4 ? 77 : levelNum <= 6 ? 81 : 84;
       }
 
+      // Pre-realize the 4 chords of this phrase so walking bass knows the upcoming bar's bass note!
+      const realizedChords = [];
+      let simBassMidi = prevBassMidi;
+      for (let b = 0; b < phraseBars; b += 1) {
+        const realized = realizeChord(currentKeyId, chords[b % chords.length], {
+          bassRange: levelNum >= 7 ? [36, 48] : [38, 49],
+          trebleRange: [melodyMin, melodyMax],
+          prevBassMidi: simBassMidi
+        });
+        simBassMidi = realized.bassPitch.midi;
+        realizedChords.push(realized);
+      }
+      prevBassMidi = simBassMidi;
+
+      let bar0Contour = null;
+
       for (let b = 0; b < phraseBars; b += 1) {
         const barNumber = measures.length;
         const isCadenceBar = b === phraseBars - 1;
         const isFinalBar = barNumber === measureCount - 1;
         const chord = chords[b % chords.length];
-
-        const realized = realizeChord(currentKeyId, chord, {
-          bassRange: levelNum >= 7 ? [36, 48] : [38, 49],
-          trebleRange: [melodyMin, melodyMax],
-          prevBassMidi
-        });
-        prevBassMidi = realized.bassPitch.midi;
+        const realized = realizedChords[b];
+        const nextRealized = realizedChords[b + 1] || realized;
 
         const barRhythm = isFinalBar
-          ? cadenceRhythmForMeter(currentMeter, levelNum)
+          ? cadenceRhythmForMeter(currentMeter, levelNum, rng)
           : isCadenceBar
-          ? (rng() < 0.6 ? cadenceRhythmForMeter(currentMeter, levelNum) : motifRhythmB)
-          : (b === 0 || b === 2 ? motifRhythmA : (rng() < 0.5 ? motifRhythmA : motifRhythmB));
+          ? (rng() < 0.65 ? cadenceRhythmForMeter(currentMeter, levelNum, rng) : motifRhythmB)
+          : melodicStyle === "sequence"
+          ? motifRhythmA
+          : (b === 0 || b === 2 ? motifRhythmA : (rng() < 0.45 ? motifRhythmA : motifRhythmB));
 
         const melodyStaff = staffMode === "bass" ? "bass" : "treble";
         const useRhPolyphony = staffMode === "grand" && levelNum >= 6 && texture !== "polyphonic" && b < 3 && rng() < 0.35;
@@ -2214,9 +3180,12 @@
           isFinalBar,
           addHarmonyIntervals: staffMode === "grand" && levelNum >= 4 && !useRhPolyphony,
           measureIndex: barNumber,
+          melodicStyle,
+          sequenceContour: (melodicStyle === "sequence" && (b === 1 || b === 2)) ? bar0Contour : null,
           rng
         });
 
+        if (b === 0) bar0Contour = melodyResult.intervals;
         prevMelodyPitch = melodyResult.endPitch;
         contourBias = melodyResult.contourBias;
 
@@ -2257,6 +3226,7 @@
         if (staffMode === "grand") {
           const lhEvents = generateAccompanimentMeasure({
             realizedChord: realized,
+            nextBassMidi: nextRealized.bassPitch.midi,
             meter: currentMeter,
             level: levelNum,
             texture,
@@ -2317,11 +3287,22 @@
       `${measures.length} bars`
     ];
 
+    const title = uniqueFragments.length === 1 && sourceMode === "repertoire"
+      ? uniqueFragments[0]
+      : uniqueFragments.length > 1 && sourceMode === "repertoire"
+      ? `Classical Anthology — ${initialSpec.name}`
+      : compositionCharacterTitle(
+        openingTexture,
+        openingMelodicStyle,
+        openingMeter,
+        initialSpec.name,
+        levelDef,
+        staffMode
+      );
+
     return {
       id: `sightreading:L${levelDef.level}:${Date.now()}`,
-      title: uniqueFragments.length === 1 && sourceMode === "repertoire"
-        ? uniqueFragments[0]
-        : `Level ${levelDef.level} — ${levelDef.name}`,
+      title,
       subtitle: subtitleParts.join(" · "),
       level: levelDef.level,
       levelDef,
