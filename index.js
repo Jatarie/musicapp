@@ -2667,9 +2667,20 @@ function midiToName(midi) {
   return `${names[pitchClass(midi)]}${Math.floor(midi / 12) - 1}`;
 }
 
+const attachedMidiInputs = new Map();
+let selectedMidiInputId = "";
+let midiSyncInProgress = false;
+let midiSyncQueued = false;
+let midiStateChangeTimer = null;
+
 function onMidiMessage(event) {
-  const [status, note, velocity] = event.data;
+  const data = event.data;
+  if (!data || data.length < 2) return;
+  const status = data[0];
+  if (status >= 0xf0) return;
   const command = status & 0xf0;
+  const note = data[1];
+  const velocity = data.length > 2 ? data[2] : 0;
   if (command === 0x90 && velocity > 0) {
     state.heldMidi.add(note);
     recordPracticeInputTime();
@@ -2679,23 +2690,91 @@ function onMidiMessage(event) {
   }
 }
 
-function hasMidiConnection() {
-  return state.midiInput && state.midiInput.state !== "disconnected";
+function isMidiPortConnected(input) {
+  return Boolean(input && input.state === "connected");
 }
 
-function refreshMidiInputs() {
-  const inputs = state.midiAccess
-    ? Array.from(state.midiAccess.inputs.values()).filter((input) => input.state !== "disconnected")
-    : [];
+function isMidiPortOpen(input) {
+  return isMidiPortConnected(input) && input.connection === "open";
+}
+
+function hasMidiConnection() {
+  if (!attachedMidiInputs.size) return false;
+  for (const input of attachedMidiInputs.values()) {
+    if (isMidiPortOpen(input)) return true;
+  }
+  return false;
+}
+
+function detachMidiInput(inputId) {
+  const input = attachedMidiInputs.get(inputId);
+  if (!input) return;
+  try {
+    input.removeEventListener("midimessage", onMidiMessage);
+  } catch {
+    input.onmidimessage = null;
+  }
+  attachedMidiInputs.delete(inputId);
+}
+
+function detachAllMidiInputs() {
+  for (const inputId of [...attachedMidiInputs.keys()]) {
+    detachMidiInput(inputId);
+  }
+  state.midiInput = null;
+  state.heldMidi.clear();
+}
+
+async function attachMidiInput(input) {
+  if (!isMidiPortConnected(input)) return false;
+  const existing = attachedMidiInputs.get(input.id);
+  if (existing && existing !== input) detachMidiInput(input.id);
+
+  if (!attachedMidiInputs.has(input.id)) {
+    try {
+      input.removeEventListener("midimessage", onMidiMessage);
+      input.addEventListener("midimessage", onMidiMessage);
+    } catch {
+      input.onmidimessage = onMidiMessage;
+    }
+    attachedMidiInputs.set(input.id, input);
+  }
+
+  if (input.connection !== "open" && typeof input.open === "function") {
+    try {
+      await input.open();
+    } catch {
+      // Retry on next state change or timer tick.
+    }
+  }
+
+  return isMidiPortOpen(input);
+}
+
+function refreshMidiInputs(connectedInputs) {
+  const inputs = connectedInputs || (state.midiAccess
+    ? Array.from(state.midiAccess.inputs.values()).filter(isMidiPortConnected)
+    : []);
+
+  if (selectedMidiInputId && !inputs.some((input) => input.id === selectedMidiInputId)) {
+    selectedMidiInputId = "";
+  }
+
   els.midiInputs.innerHTML = "";
 
   if (!inputs.length) {
-    state.midiInput = null;
     const option = document.createElement("option");
     option.value = "";
     option.textContent = "No MIDI inputs";
     els.midiInputs.append(option);
     return;
+  }
+
+  if (inputs.length > 1) {
+    const allOpt = document.createElement("option");
+    allOpt.value = "";
+    allOpt.textContent = `All MIDI inputs (${inputs.length})`;
+    els.midiInputs.append(allOpt);
   }
 
   inputs.forEach((input) => {
@@ -2704,10 +2783,86 @@ function refreshMidiInputs() {
     option.textContent = input.name || `MIDI input ${input.id}`;
     els.midiInputs.append(option);
   });
+
+  els.midiInputs.value = inputs.length === 1 ? inputs[0].id : selectedMidiInputId;
 }
 
-async function connectMidi() {
-  if (hasMidiConnection() || state.midiConnectPending) return;
+function updateMidiStatusUi(desiredCount) {
+  const openInputs = [...attachedMidiInputs.values()].filter(isMidiPortOpen);
+  state.midiInput = openInputs[0] || null;
+
+  if (openInputs.length > 0) {
+    els.midiStatus.textContent = openInputs.length > 1
+      ? `MIDI connected (${openInputs.length})`
+      : "MIDI connected";
+    els.midiStatus.classList.add("connected");
+    els.connectMidi.textContent = "Reconnect MIDI";
+  } else if (desiredCount > 0) {
+    els.midiStatus.textContent = "MIDI opening…";
+    els.midiStatus.classList.remove("connected");
+    els.connectMidi.textContent = "Reconnect MIDI";
+  } else {
+    els.midiStatus.textContent = "MIDI disconnected";
+    els.midiStatus.classList.remove("connected");
+    els.connectMidi.textContent = "Connect MIDI";
+  }
+}
+
+async function syncMidiConnections() {
+  if (!state.midiAccess) return;
+  if (midiSyncInProgress) {
+    midiSyncQueued = true;
+    return;
+  }
+
+  midiSyncInProgress = true;
+  try {
+    const connectedInputs = Array.from(state.midiAccess.inputs.values()).filter(isMidiPortConnected);
+    refreshMidiInputs(connectedInputs);
+
+    const desiredInputs = selectedMidiInputId
+      ? connectedInputs.filter((input) => input.id === selectedMidiInputId)
+      : connectedInputs;
+    const desiredIds = new Set(desiredInputs.map((input) => input.id));
+
+    for (const [inputId, input] of [...attachedMidiInputs.entries()]) {
+      if (!desiredIds.has(inputId) || !isMidiPortConnected(input)) {
+        detachMidiInput(inputId);
+        state.heldMidi.clear();
+      }
+    }
+
+    await Promise.all(desiredInputs.map((input) => attachMidiInput(input)));
+    updateMidiStatusUi(desiredInputs.length);
+  } finally {
+    midiSyncInProgress = false;
+    if (midiSyncQueued) {
+      midiSyncQueued = false;
+      syncMidiConnections();
+    }
+  }
+}
+
+function scheduleMidiSync() {
+  if (midiStateChangeTimer !== null) window.clearTimeout(midiStateChangeTimer);
+  midiStateChangeTimer = window.setTimeout(() => {
+    midiStateChangeTimer = null;
+    syncMidiConnections();
+  }, 80);
+}
+
+function handleMidiStateChange(event) {
+  const port = event?.port;
+  if (port && port.type === "input" && attachedMidiInputs.get(port.id) === port && isMidiPortOpen(port)) {
+    updateMidiStatusUi(attachedMidiInputs.size);
+    return;
+  }
+  scheduleMidiSync();
+}
+
+async function connectMidi(force = false) {
+  if (state.midiConnectPending) return;
+  if (!force && hasMidiConnection()) return;
 
   if (!navigator.requestMIDIAccess) {
     setFeedback("Web MIDI is not available in this browser", "bad");
@@ -2715,16 +2870,26 @@ async function connectMidi() {
     return;
   }
 
+  if (!force && state.midiAccess) {
+    await syncMidiConnections();
+    return;
+  }
+
   state.midiConnectPending = true;
 
   try {
+    if (force) {
+      if (state.midiAccess) state.midiAccess.onstatechange = null;
+      detachAllMidiInputs();
+      state.midiAccess = null;
+    }
     state.midiAccess = await navigator.requestMIDIAccess();
-    state.midiAccess.onstatechange = refreshMidiInputs;
-    refreshMidiInputs();
-    selectMidiInput();
+    state.midiAccess.onstatechange = handleMidiStateChange;
+    await syncMidiConnections();
   } catch (error) {
     setFeedback("MIDI permission was not granted", "bad");
     els.midiStatus.textContent = "MIDI blocked";
+    els.midiStatus.classList.remove("connected");
   } finally {
     state.midiConnectPending = false;
   }
@@ -2732,30 +2897,9 @@ async function connectMidi() {
 
 function selectMidiInput() {
   if (!state.midiAccess) return;
-
-  if (state.midiInput) {
-    state.midiInput.onmidimessage = null;
-  }
+  selectedMidiInputId = els.midiInputs.value || "";
   state.heldMidi.clear();
-
-  const inputId = els.midiInputs.value;
-  const inputs = Array.from(state.midiAccess.inputs.values()).filter((input) => input.state !== "disconnected");
-  const selectedInput = inputId ? state.midiAccess.inputs.get(inputId) : null;
-  const input = selectedInput && selectedInput.state !== "disconnected"
-    ? selectedInput
-    : inputs[0];
-
-  state.midiInput = input || null;
-
-  if (state.midiInput) {
-    state.midiInput.onmidimessage = onMidiMessage;
-    els.midiStatus.textContent = "MIDI connected";
-    els.midiStatus.classList.add("connected");
-    setFeedback("Waiting for input");
-  } else {
-    els.midiStatus.textContent = "MIDI disconnected";
-    els.midiStatus.classList.remove("connected");
-  }
+  syncMidiConnections();
 }
 
 function toggleDemoMode() {
@@ -2782,7 +2926,7 @@ function handleComputerKey(event) {
   }
 }
 
-els.connectMidi.addEventListener("click", connectMidi);
+els.connectMidi.addEventListener("click", () => connectMidi(true));
 els.midiInputs.addEventListener("change", selectMidiInput);
 els.musicXmlFile.addEventListener("change", () => loadMusicXmlFile(els.musicXmlFile.files[0]));
 els.importScore.addEventListener("click", () => els.musicXmlFile.click());
@@ -2811,11 +2955,25 @@ els.restartPiece.addEventListener("click", () => {
 els.demoMode.addEventListener("click", toggleDemoMode);
 document.addEventListener("keydown", handleComputerKey);
 
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && navigator.requestMIDIAccess && !hasMidiConnection()) {
+    connectMidi(false);
+  }
+});
+
+window.addEventListener("focus", () => {
+  if (navigator.requestMIDIAccess && !hasMidiConnection()) {
+    connectMidi(false);
+  }
+});
+
 window.setInterval(() => {
   if (navigator.requestMIDIAccess && !hasMidiConnection() && !state.midiConnectPending) {
-    connectMidi();
+    connectMidi(false);
   }
-}, 1000);
+}, 2000);
+
+if (navigator.requestMIDIAccess) connectMidi(false);
 
 function initializeNotation() {
   if (!window.VexFlow) {
