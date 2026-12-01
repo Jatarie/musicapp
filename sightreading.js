@@ -37,8 +37,21 @@
     optDemoMode: document.getElementById("optDemoMode"),
 
     levelGrid: document.getElementById("levelGrid"),
+    scoreChartSection: document.getElementById("scoreChartSection"),
+    chartKeyFilter: document.getElementById("chartKeyFilter"),
+    chartLevelFilter: document.getElementById("chartLevelFilter"),
+    chartMetricToggle: document.getElementById("chartMetricToggle"),
+    chartSummaryStats: document.getElementById("chartSummaryStats"),
+    chartReadout: document.getElementById("chartReadout"),
+    scoreChartContainer: document.getElementById("scoreChartContainer"),
+
+    keyStatsSection: document.getElementById("keyStatsSection"),
+    keyTabToggle: document.getElementById("keyTabToggle"),
+    keyStatsGrid: document.getElementById("keyStatsGrid"),
+
     historySection: document.getElementById("historySection"),
     historyCount: document.getElementById("historyCount"),
+    toggleAllHistory: document.getElementById("toggleAllHistory"),
     historyBody: document.getElementById("historyBody"),
 
     playerView: document.getElementById("playerView"),
@@ -67,6 +80,7 @@
     resSubtitle: document.getElementById("resSubtitle"),
     resScore: document.getElementById("resScore"),
     resNewBest: document.getElementById("resNewBest"),
+    resKeyBest: document.getElementById("resKeyBest"),
     resRatingDelta: document.getElementById("resRatingDelta"),
     resNoteAcc: document.getElementById("resNoteAcc"),
     resCleanBars: document.getElementById("resCleanBars"),
@@ -94,15 +108,73 @@
       highestGrade: "",
       recommendedLevel: 1,
       levels: {},
+      keys: {},
       history: []
     };
+  }
+
+  function inferKeyIdFromTitle(title) {
+    if (!title || typeof title !== "string") return "";
+    // Match longest key name first (e.g. "F# minor", "Bb major", "C major")
+    const entries = Object.entries(Engine.KEY_SPECS)
+      .sort((a, b) => b[1].name.length - a[1].name.length);
+    for (const [id, spec] of entries) {
+      if (title.includes(spec.name)) return id;
+    }
+    return "";
+  }
+
+  function rebuildKeyStatsFromHistory(history) {
+    const keys = {};
+    // Process oldest to newest so lastScore / lastPlayedAt reflect most recent run
+    const chronological = [...(history || [])].reverse();
+    chronological.forEach((item) => {
+      const kId = item.keyId || inferKeyIdFromTitle(item.title);
+      if (!kId || !Engine.KEY_SPECS[kId]) return;
+      if (!item.keyId) {
+        item.keyId = kId;
+        item.keyName = Engine.KEY_SPECS[kId].name;
+      }
+      const prev = keys[kId] || {
+        plays: 0,
+        bestScore: 0,
+        lastScore: 0,
+        totalScoreSum: 0,
+        bestGrade: "D",
+        bestStars: 0,
+        bestAccuracy: 0,
+        totalAccuracySum: 0,
+        lastPlayedAt: null
+      };
+      const grade = item.grade || "D";
+      const stars = grade === "S" || grade === "A" ? 3 : grade === "B" ? 2 : grade === "C" ? 1 : 0;
+      keys[kId] = {
+        plays: prev.plays + 1,
+        bestScore: Math.max(prev.bestScore, item.totalScore || 0),
+        lastScore: item.totalScore || 0,
+        totalScoreSum: prev.totalScoreSum + (item.totalScore || 0),
+        bestGrade: (GRADE_ORDER[grade] ?? 0) >= (GRADE_ORDER[prev.bestGrade] ?? 0) ? grade : prev.bestGrade,
+        bestStars: Math.max(prev.bestStars, stars),
+        bestAccuracy: Math.max(prev.bestAccuracy, item.noteAccuracyPct || 0),
+        totalAccuracySum: prev.totalAccuracySum + (item.noteAccuracyPct || 0),
+        lastPlayedAt: item.completedAt || prev.lastPlayedAt
+      };
+    });
+    return keys;
   }
 
   function loadProfile() {
     try {
       const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
       if (!parsed || typeof parsed !== "object") return defaultProfile();
-      return { ...defaultProfile(), ...parsed };
+      const merged = { ...defaultProfile(), ...parsed };
+      if (!merged.keys || typeof merged.keys !== "object") merged.keys = {};
+      if (!Array.isArray(merged.history)) merged.history = [];
+      // Backfill per-key stats from any pre-existing history entries
+      if (!Object.keys(merged.keys).length && merged.history.length) {
+        merged.keys = rebuildKeyStatsFromHistory(merged.history);
+      }
+      return merged;
     } catch {
       return defaultProfile();
     }
@@ -235,7 +307,14 @@
     mistakes: 0,
 
     demoMode: false,
-    focusMode: false
+    focusMode: false,
+
+    // Analytics view state
+    chartKeyFilter: "all",
+    chartLevelFilter: "all",
+    chartMetric: "totalScore",
+    keyStatsTab: "played",
+    showAllHistory: false
   };
 
   function formatDuration(ms) {
@@ -262,21 +341,37 @@
   // ============================================================================
   function populateKeyOptions() {
     const keys = Object.entries(Engine.KEY_SPECS);
-    els.optKey.innerHTML = `<option value="auto">Auto (level appropriate)</option>`;
-    const majorGroup = document.createElement("optgroup");
-    majorGroup.label = "Major keys";
-    const minorGroup = document.createElement("optgroup");
-    minorGroup.label = "Minor keys";
+    const fillSelect = (selectEl, defaultLabel, defaultValue) => {
+      if (!selectEl) return;
+      selectEl.innerHTML = `<option value="${defaultValue}">${defaultLabel}</option>`;
+      const majorGroup = document.createElement("optgroup");
+      majorGroup.label = "Major keys";
+      const minorGroup = document.createElement("optgroup");
+      minorGroup.label = "Minor keys";
 
-    keys.forEach(([id, spec]) => {
-      const opt = document.createElement("option");
-      opt.value = id;
-      opt.textContent = spec.name;
-      if (spec.mode === "major") majorGroup.append(opt);
-      else minorGroup.append(opt);
-    });
+      keys.forEach(([id, spec]) => {
+        const opt = document.createElement("option");
+        opt.value = id;
+        opt.textContent = spec.name;
+        if (spec.mode === "major") majorGroup.append(opt);
+        else minorGroup.append(opt);
+      });
 
-    els.optKey.append(majorGroup, minorGroup);
+      selectEl.append(majorGroup, minorGroup);
+    };
+
+    fillSelect(els.optKey, "Auto (level appropriate)", "auto");
+    fillSelect(els.chartKeyFilter, "All starting keys", "all");
+
+    if (els.chartLevelFilter) {
+      els.chartLevelFilter.innerHTML = `<option value="all">All levels</option>`;
+      Engine.DIFFICULTY_LEVELS.forEach((lvl) => {
+        const opt = document.createElement("option");
+        opt.value = String(lvl.level);
+        opt.textContent = `Level ${lvl.level} — ${lvl.name}`;
+        els.chartLevelFilter.append(opt);
+      });
+    }
   }
 
   function syncSettingsUI() {
@@ -353,6 +448,285 @@
     });
   }
 
+  const GRADE_COLORS = {
+    S: "#b45309",
+    A: "#15803d",
+    B: "#0f766e",
+    C: "#475569",
+    D: "#b91c1c"
+  };
+
+  function keySignatureBadgeText(fifths) {
+    if (!fifths) return "0";
+    return fifths > 0 ? `${fifths}♯` : `${Math.abs(fifths)}♭`;
+  }
+
+  function formatShortDate(iso) {
+    if (!iso) return "";
+    try {
+      const d = new Date(iso);
+      return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    } catch {
+      return "";
+    }
+  }
+
+  function renderScoreChart() {
+    if (!els.scoreChartContainer) return;
+
+    const allChronological = [...(state.profile.history || [])]
+      .reverse()
+      .map((item, idx) => ({
+        ...item,
+        attemptNum: idx + 1,
+        keyId: item.keyId || inferKeyIdFromTitle(item.title) || "",
+        keyName: item.keyName || (item.keyId && Engine.KEY_SPECS[item.keyId]?.name) || "—"
+      }));
+
+    const filtered = allChronological.filter((item) => {
+      if (state.chartKeyFilter !== "all" && item.keyId !== state.chartKeyFilter) return false;
+      if (state.chartLevelFilter !== "all" && String(item.level) !== state.chartLevelFilter) return false;
+      return true;
+    });
+
+    const metric = state.chartMetric || "totalScore";
+    const metricMeta = {
+      totalScore: { label: "Score", unit: " pts", fmt: (v) => `${Math.round(v).toLocaleString()} pts`, axisFmt: (v) => Math.round(v).toLocaleString(), minFloor: 0 },
+      noteAccuracyPct: { label: "Accuracy", unit: "%", fmt: (v) => `${Math.round(v)}%`, axisFmt: (v) => `${Math.round(v)}%`, minFloor: 0, fixedMax: 100 },
+      bpm: { label: "Tempo", unit: " BPM", fmt: (v) => `${Math.round(v)} BPM`, axisFmt: (v) => `${Math.round(v)}`, minFloor: 0 }
+    }[metric] || { label: "Score", unit: " pts", fmt: (v) => `${Math.round(v)}`, axisFmt: (v) => `${Math.round(v)}`, minFloor: 0 };
+
+    if (!filtered.length) {
+      const hasAny = allChronological.length > 0;
+      els.chartSummaryStats.innerHTML = `<span>Attempts: <strong>0</strong></span>`;
+      els.chartReadout.textContent = "";
+      els.scoreChartContainer.innerHTML = `
+        <div class="chart-empty">
+          ${hasAny
+            ? "No attempts match this key/level filter yet."
+            : "Complete your first sight-reading piece to plot your score history across every attempt."}
+        </div>
+      `;
+      return;
+    }
+
+    const values = filtered.map((d) => Number(d[metric]) || 0);
+    const bestVal = Math.max(...values);
+    const avgVal = values.reduce((s, v) => s + v, 0) / values.length;
+    const latestVal = values[values.length - 1];
+    const firstVal = values[0];
+    const delta = values.length > 1 ? latestVal - firstVal : null;
+    const deltaText = delta === null
+      ? ""
+      : ` (${delta >= 0 ? "+" : ""}${Math.round(delta).toLocaleString()}${metricMeta.unit} vs #1)`;
+
+    els.chartSummaryStats.innerHTML = `
+      <span>Attempts: <strong>${filtered.length}</strong></span>
+      <span>Best: <strong>${metricMeta.fmt(bestVal)}</strong></span>
+      <span>Avg: <strong>${metricMeta.fmt(avgVal)}</strong></span>
+      <span>Latest: <strong>${metricMeta.fmt(latestVal)}</strong>${deltaText}</span>
+    `;
+
+    const describePoint = (d) => (
+      `Attempt #${d.attemptNum} · Lv.${d.level} · ${d.keyName} · ${d.totalScore.toLocaleString()} pts (${d.grade}) · ${d.noteAccuracyPct}% · ${d.bpm} BPM${d.completedAt ? ` · ${formatShortDate(d.completedAt)}` : ""}`
+    );
+    els.chartReadout.textContent = describePoint(filtered[filtered.length - 1]);
+
+    // Build responsive SVG line + area chart
+    const W = 760;
+    const H = 225;
+    const padL = 56;
+    const padR = 18;
+    const padT = 18;
+    const padB = 30;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    const rawMax = metricMeta.fixedMax || Math.max(bestVal * 1.12, 100);
+    // Nice rounded ceiling
+    const magnitude = Math.pow(10, Math.floor(Math.log10(Math.max(rawMax, 1))));
+    const niceStep = magnitude / 2;
+    const yMax = metricMeta.fixedMax || Math.ceil(rawMax / niceStep) * niceStep;
+    const yMin = 0;
+
+    const xFor = (i) => (
+      filtered.length === 1
+        ? padL + (plotW / 2)
+        : padL + (i / (filtered.length - 1)) * plotW
+    );
+    const yFor = (val) => padT + plotH - ((clamp(val, yMin, yMax) - yMin) / Math.max(yMax - yMin, 1)) * plotH;
+
+    const coords = filtered.map((d, i) => ({
+      d,
+      i,
+      x: xFor(i),
+      y: yFor(Number(d[metric]) || 0)
+    }));
+
+    const linePath = coords.map((p, idx) => `${idx === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+    const areaPath = coords.length > 1
+      ? `${linePath} L${coords[coords.length - 1].x.toFixed(1)},${(padT + plotH).toFixed(1)} L${coords[0].x.toFixed(1)},${(padT + plotH).toFixed(1)} Z`
+      : "";
+
+    const gridTicks = 4;
+    const gridLinesSvg = [];
+    for (let t = 0; t <= gridTicks; t += 1) {
+      const v = yMin + ((yMax - yMin) * (t / gridTicks));
+      const y = yFor(v);
+      gridLinesSvg.push(`
+        <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-width="1"/>
+        <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#64748b">${metricMeta.axisFmt(v)}</text>
+      `);
+    }
+
+    // X-axis labels (up to 8 evenly spaced ticks)
+    const xTicksSvg = [];
+    const maxXTicks = Math.min(filtered.length, 8);
+    const xIndices = new Set();
+    if (maxXTicks === 1) {
+      xIndices.add(0);
+    } else {
+      for (let k = 0; k < maxXTicks; k += 1) {
+        xIndices.add(Math.round((k / (maxXTicks - 1)) * (filtered.length - 1)));
+      }
+    }
+    xIndices.forEach((idx) => {
+      const p = coords[idx];
+      xTicksSvg.push(`
+        <text x="${p.x.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#64748b">#${p.d.attemptNum}</text>
+      `);
+    });
+
+    const bestY = yFor(bestVal);
+    const dotRadius = filtered.length > 60 ? 3 : filtered.length > 25 ? 4 : 5;
+    const pointsSvg = coords.map((p, idx) => {
+      const color = GRADE_COLORS[p.d.grade] || "#0f766e";
+      return `
+        <circle class="chart-point" data-idx="${idx}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${dotRadius}" fill="${color}" stroke="#ffffff" stroke-width="1.5">
+          <title>${describePoint(p.d)}</title>
+        </circle>
+      `;
+    }).join("");
+
+    els.scoreChartContainer.innerHTML = `
+      <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Historical ${metricMeta.label} chart">
+        <defs>
+          <linearGradient id="scoreAreaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0f766e" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="#0f766e" stop-opacity="0.01"/>
+          </linearGradient>
+        </defs>
+        ${gridLinesSvg.join("")}
+        <line x1="${padL}" y1="${bestY.toFixed(1)}" x2="${W - padR}" y2="${bestY.toFixed(1)}" stroke="#d97706" stroke-width="1" stroke-dasharray="4 4" opacity="0.7"/>
+        ${areaPath ? `<path d="${areaPath}" fill="url(#scoreAreaGrad)"/>` : ""}
+        ${coords.length > 1 ? `<path d="${linePath}" fill="none" stroke="#0f766e" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>` : ""}
+        ${xTicksSvg.join("")}
+        ${pointsSvg}
+      </svg>
+    `;
+
+    els.scoreChartContainer.querySelectorAll(".chart-point").forEach((circle) => {
+      const show = () => {
+        const idx = Number(circle.getAttribute("data-idx"));
+        if (coords[idx]) els.chartReadout.textContent = describePoint(coords[idx].d);
+      };
+      circle.addEventListener("mouseenter", show);
+      circle.addEventListener("click", show);
+    });
+  }
+
+  function clamp(val, min, max) {
+    return Math.max(min, Math.min(max, val));
+  }
+
+  function renderKeyStats() {
+    if (!els.keyStatsGrid) return;
+    const keyStats = state.profile.keys || {};
+    const allKeyEntries = Object.entries(Engine.KEY_SPECS);
+    const tab = state.keyStatsTab || "played";
+
+    let entries;
+    if (tab === "played") {
+      entries = allKeyEntries
+        .filter(([id]) => Boolean(keyStats[id]?.plays))
+        .sort((a, b) => (keyStats[b[0]]?.bestScore || 0) - (keyStats[a[0]]?.bestScore || 0));
+    } else {
+      entries = allKeyEntries.filter(([, spec]) => spec.mode === tab);
+    }
+
+    if (!entries.length) {
+      els.keyStatsGrid.innerHTML = `
+        <div class="chart-empty" style="grid-column:1/-1;padding:1.25rem">
+          No starting keys recorded yet. Complete a piece or switch to Major/Minor tabs to view all keys.
+        </div>
+      `;
+      return;
+    }
+
+    els.keyStatsGrid.innerHTML = "";
+    entries.forEach(([keyId, spec]) => {
+      const s = keyStats[keyId];
+      const isFiltered = state.chartKeyFilter === keyId;
+      const tile = document.createElement("div");
+      tile.className = `key-tile${s ? "" : " unplayed"}${isFiltered ? " active-filter" : ""}`;
+      tile.setAttribute("role", "button");
+      tile.tabIndex = 0;
+      const avgAcc = s && s.plays ? Math.round((s.totalAccuracySum || 0) / s.plays) : null;
+
+      tile.innerHTML = `
+        <div class="key-tile-top">
+          <span class="key-tile-name">${spec.name}</span>
+          <span class="key-sig-badge">${keySignatureBadgeText(spec.fifths)}</span>
+        </div>
+        ${s ? `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem">
+            <span class="key-tile-score">${s.bestScore.toLocaleString()} <span style="font-size:0.72rem;font-weight:600;color:var(--muted)">best</span></span>
+            <span class="grade-chip grade-${s.bestGrade}">${s.bestGrade}</span>
+          </div>
+          <div class="key-tile-meta">
+            <span>Last: ${s.lastScore.toLocaleString()}</span>
+            <span>${avgAcc !== null ? `${avgAcc}%` : "—"} · ${s.plays} ${s.plays === 1 ? "run" : "runs"}</span>
+          </div>
+        ` : `
+          <div class="key-tile-meta" style="margin:0.35rem 0">Not played yet</div>
+        `}
+        <div class="key-tile-actions">
+          <span style="color:var(--muted)">${isFiltered ? "Filtering chart ✓" : "Filter chart"}</span>
+          <span class="key-practice-link" data-practice-key="${keyId}">Practice →</span>
+        </div>
+      `;
+
+      const toggleFilter = () => {
+        state.chartKeyFilter = state.chartKeyFilter === keyId ? "all" : keyId;
+        if (els.chartKeyFilter) els.chartKeyFilter.value = state.chartKeyFilter;
+        renderScoreChart();
+        renderKeyStats();
+      };
+
+      tile.addEventListener("click", (event) => {
+        const practiceBtn = event.target.closest("[data-practice-key]");
+        if (practiceBtn) {
+          event.stopPropagation();
+          state.settings.keyId = keyId;
+          saveSettings(state.settings);
+          syncSettingsUI();
+          const lvl = state.profile.recommendedLevel || 1;
+          startNewPiece(lvl);
+          return;
+        }
+        toggleFilter();
+      });
+      tile.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          toggleFilter();
+        }
+      });
+
+      els.keyStatsGrid.append(tile);
+    });
+  }
+
   function renderHistory() {
     const history = state.profile.history || [];
     if (!history.length) {
@@ -360,18 +734,32 @@
       return;
     }
     els.historySection.hidden = false;
-    els.historyCount.textContent = `Last ${history.length} completed`;
-    els.historyBody.innerHTML = history.map((item) => `
-      <tr>
-        <td><strong>Lv. ${item.level}</strong></td>
-        <td>${item.title}</td>
-        <td><span class="grade-chip grade-${item.grade}">${item.grade}</span></td>
-        <td><strong>${item.totalScore.toLocaleString()}</strong></td>
-        <td>${item.noteAccuracyPct}%</td>
-        <td>${item.cleanMeasures}/${item.totalMeasures}</td>
-        <td>${item.bpm} BPM</td>
-      </tr>
-    `).join("");
+    const total = history.length;
+    const visible = state.showAllHistory ? history : history.slice(0, 15);
+    els.historyCount.textContent = state.showAllHistory
+      ? `All ${total} attempts`
+      : `Showing ${visible.length} of ${total} attempts`;
+    if (els.toggleAllHistory) {
+      els.toggleAllHistory.hidden = total <= 15;
+      els.toggleAllHistory.textContent = state.showAllHistory ? "Show latest 15" : `Show all (${total})`;
+    }
+    els.historyBody.innerHTML = visible.map((item, idx) => {
+      const attemptNum = total - idx;
+      const keyLabel = item.keyName || (item.keyId && Engine.KEY_SPECS[item.keyId]?.name) || "—";
+      return `
+        <tr>
+          <td style="color:var(--muted)">#${attemptNum}</td>
+          <td><strong>Lv. ${item.level}</strong></td>
+          <td>${keyLabel}</td>
+          <td>${item.title}</td>
+          <td><span class="grade-chip grade-${item.grade}">${item.grade}</span></td>
+          <td><strong>${item.totalScore.toLocaleString()}</strong></td>
+          <td>${item.noteAccuracyPct}%</td>
+          <td>${item.cleanMeasures}/${item.totalMeasures}</td>
+          <td>${item.bpm} BPM</td>
+        </tr>
+      `;
+    }).join("");
   }
 
   function showLobby() {
@@ -382,6 +770,8 @@
     els.lobbyView.hidden = false;
     renderProfileBanner();
     renderLevelGrid();
+    renderScoreChart();
+    renderKeyStats();
     renderHistory();
   }
 
@@ -668,6 +1058,38 @@
       bestAccuracy: Math.max(prevLvl.bestAccuracy, summary.noteAccuracyPct)
     };
 
+    // Track score for each starting key individually
+    const startKeyId = score.initialKeyId || score.measures[0]?.keyId || "C";
+    const startKeyName = Engine.KEY_SPECS[startKeyId]?.name || startKeyId;
+    if (!state.profile.keys || typeof state.profile.keys !== "object") state.profile.keys = {};
+    const prevKey = state.profile.keys[startKeyId] || {
+      plays: 0,
+      bestScore: 0,
+      lastScore: 0,
+      totalScoreSum: 0,
+      bestGrade: "D",
+      bestStars: 0,
+      bestAccuracy: 0,
+      totalAccuracySum: 0,
+      lastPlayedAt: null
+    };
+    const isNewKeyBest = summary.totalScore > prevKey.bestScore;
+    const keyBestGrade = (GRADE_ORDER[summary.grade] ?? 0) >= (GRADE_ORDER[prevKey.bestGrade] ?? 0)
+      ? summary.grade
+      : prevKey.bestGrade;
+
+    state.profile.keys[startKeyId] = {
+      plays: prevKey.plays + 1,
+      bestScore: Math.max(prevKey.bestScore, summary.totalScore),
+      lastScore: summary.totalScore,
+      totalScoreSum: (prevKey.totalScoreSum || 0) + summary.totalScore,
+      bestGrade: keyBestGrade,
+      bestStars: Math.max(prevKey.bestStars, summary.stars),
+      bestAccuracy: Math.max(prevKey.bestAccuracy, summary.noteAccuracyPct),
+      totalAccuracySum: (prevKey.totalAccuracySum || 0) + summary.noteAccuracyPct,
+      lastPlayedAt: new Date().toISOString()
+    };
+
     state.profile.rating = summary.newRating;
     state.profile.xp += summary.xpGained;
     state.profile.piecesCompleted += 1;
@@ -683,6 +1105,8 @@
 
     state.profile.history.unshift({
       level: score.level,
+      keyId: startKeyId,
+      keyName: startKeyName,
       title: score.title,
       grade: summary.grade,
       totalScore: summary.totalScore,
@@ -692,20 +1116,27 @@
       bpm: summary.bpm,
       completedAt: new Date().toISOString()
     });
-    state.profile.history = state.profile.history.slice(0, 12);
+    // Retain up to 1000 historical attempts for the score history graph
+    if (state.profile.history.length > 1000) {
+      state.profile.history = state.profile.history.slice(0, 1000);
+    }
     saveProfile(state.profile);
 
     updateHud();
-    showResultsModal(summary, isNewBest);
+    showResultsModal(summary, isNewBest, isNewKeyBest, startKeyName);
   }
 
-  function showResultsModal(summary, isNewBest) {
+  function showResultsModal(summary, isNewBest, isNewKeyBest, startKeyName) {
     els.resGrade.textContent = summary.grade;
     els.resGrade.className = `big-grade grade-${summary.grade}`;
     els.resultsTitle.textContent = `${summary.gradeLabel}! ${starsText(summary.stars)}`;
-    els.resSubtitle.textContent = `Level ${summary.level} — ${summary.levelName} · Rank: ${summary.newRank}`;
+    els.resSubtitle.textContent = `Level ${summary.level} — ${summary.levelName} · ${startKeyName} · Rank: ${summary.newRank}`;
     els.resScore.textContent = summary.totalScore.toLocaleString();
     els.resNewBest.hidden = !isNewBest;
+    if (els.resKeyBest) {
+      els.resKeyBest.hidden = !isNewKeyBest;
+      els.resKeyBest.textContent = `New ${startKeyName} Best`;
+    }
 
     const deltaSign = summary.ratingDelta >= 0 ? "+" : "";
     els.resRatingDelta.textContent = `${deltaSign}${summary.ratingDelta} Rating (+${summary.xpGained} XP)`;
@@ -1151,13 +1582,66 @@
   ].filter(Boolean).forEach((el) => el.addEventListener("change", onSettingChange));
 
   els.resetProgress.addEventListener("click", () => {
-    if (!window.confirm("Reset all sight-reading scores, rating, and history?")) return;
+    if (!window.confirm("Reset all sight-reading scores, per-key stats, rating, and history?")) return;
     state.profile = defaultProfile();
+    state.chartKeyFilter = "all";
+    state.chartLevelFilter = "all";
+    state.showAllHistory = false;
+    if (els.chartKeyFilter) els.chartKeyFilter.value = "all";
+    if (els.chartLevelFilter) els.chartLevelFilter.value = "all";
     saveProfile(state.profile);
     renderProfileBanner();
     renderLevelGrid();
+    renderScoreChart();
+    renderKeyStats();
     renderHistory();
   });
+
+  if (els.chartKeyFilter) {
+    els.chartKeyFilter.addEventListener("change", () => {
+      state.chartKeyFilter = els.chartKeyFilter.value || "all";
+      renderScoreChart();
+      renderKeyStats();
+    });
+  }
+
+  if (els.chartLevelFilter) {
+    els.chartLevelFilter.addEventListener("change", () => {
+      state.chartLevelFilter = els.chartLevelFilter.value || "all";
+      renderScoreChart();
+    });
+  }
+
+  if (els.chartMetricToggle) {
+    els.chartMetricToggle.addEventListener("click", (event) => {
+      const btn = event.target.closest("button[data-metric]");
+      if (!btn) return;
+      state.chartMetric = btn.getAttribute("data-metric") || "totalScore";
+      els.chartMetricToggle.querySelectorAll("button").forEach((b) => {
+        b.classList.toggle("active", b === btn);
+      });
+      renderScoreChart();
+    });
+  }
+
+  if (els.keyTabToggle) {
+    els.keyTabToggle.addEventListener("click", (event) => {
+      const btn = event.target.closest("button[data-tab]");
+      if (!btn) return;
+      state.keyStatsTab = btn.getAttribute("data-tab") || "played";
+      els.keyTabToggle.querySelectorAll("button").forEach((b) => {
+        b.classList.toggle("active", b === btn);
+      });
+      renderKeyStats();
+    });
+  }
+
+  if (els.toggleAllHistory) {
+    els.toggleAllHistory.addEventListener("click", () => {
+      state.showAllHistory = !state.showAllHistory;
+      renderHistory();
+    });
+  }
 
   els.backToLobby.addEventListener("click", showLobby);
   els.newPieceBtn.addEventListener("click", () => {

@@ -399,6 +399,199 @@
         letter-spacing: 0.06em;
       }
 
+      /* Analytics: Historical Score Graph & Per-Key Scores */
+      .analytics-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        padding: 1.05rem 1.2rem;
+        margin-bottom: 1.25rem;
+      }
+
+      .analytics-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-bottom: 0.85rem;
+      }
+
+      .analytics-header h2 {
+        margin: 0;
+        font-size: 1.12rem;
+      }
+
+      .analytics-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .analytics-controls select {
+        padding: 0.35rem 0.55rem;
+        font-size: 0.84rem;
+      }
+
+      .segmented {
+        display: inline-flex;
+        border: 1px solid var(--border-strong);
+        background: #f1f5f9;
+        padding: 2px;
+      }
+
+      .segmented button {
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        padding: 0.28rem 0.65rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .segmented button.active {
+        background: var(--surface);
+        color: var(--accent);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+      }
+
+      .chart-summary-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem 1.25rem;
+        margin-bottom: 0.65rem;
+        font-size: 0.84rem;
+        color: var(--muted);
+      }
+
+      .chart-summary-stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.1rem;
+      }
+
+      .chart-summary-stats strong {
+        color: var(--ink);
+      }
+
+      .chart-readout {
+        font-size: 0.82rem;
+        color: var(--accent);
+        font-weight: 600;
+        min-height: 1.25rem;
+      }
+
+      .chart-wrap {
+        width: 100%;
+        border: 1px solid #f1f5f9;
+        background: #fcfdfd;
+        padding: 0.35rem 0.25rem 0.15rem;
+      }
+
+      .chart-svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .chart-point {
+        cursor: pointer;
+        transition: r 0.1s ease;
+      }
+
+      .chart-empty {
+        text-align: center;
+        padding: 2rem 1rem;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .key-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+        gap: 0.6rem;
+      }
+
+      .key-tile {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        padding: 0.7rem 0.8rem;
+        text-align: left;
+        cursor: pointer;
+        transition: border-color 0.12s ease, box-shadow 0.12s ease;
+      }
+
+      .key-tile:hover {
+        border-color: var(--accent);
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      }
+
+      .key-tile.active-filter {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      .key-tile.unplayed {
+        opacity: 0.68;
+      }
+
+      .key-tile-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.35rem;
+      }
+
+      .key-tile-name {
+        font-weight: 700;
+        font-size: 0.95rem;
+        color: var(--ink);
+      }
+
+      .key-sig-badge {
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: var(--muted);
+        background: #f1f5f9;
+        padding: 0.08rem 0.35rem;
+      }
+
+      .key-tile-score {
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .key-tile-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.76rem;
+        color: var(--muted);
+      }
+
+      .key-tile-actions {
+        margin-top: 0.15rem;
+        padding-top: 0.35rem;
+        border-top: 1px solid #f1f5f9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.74rem;
+      }
+
+      .key-practice-link {
+        color: var(--accent);
+        font-weight: 600;
+      }
+
       /* Recent History */
       .history-card {
         background: var(--surface);
@@ -815,16 +1008,64 @@
 
         <div class="level-grid" id="levelGrid"></div>
 
+        <!-- HISTORICAL SCORE GRAPH -->
+        <div class="analytics-card" id="scoreChartSection">
+          <div class="analytics-header">
+            <h2>Score history</h2>
+            <div class="analytics-controls">
+              <select id="chartKeyFilter" aria-label="Filter graph by starting key">
+                <option value="all">All starting keys</option>
+              </select>
+              <select id="chartLevelFilter" aria-label="Filter graph by level">
+                <option value="all">All levels</option>
+              </select>
+              <div class="segmented" id="chartMetricToggle" role="group" aria-label="Graph metric">
+                <button type="button" data-metric="totalScore" class="active">Score</button>
+                <button type="button" data-metric="noteAccuracyPct">Accuracy</button>
+                <button type="button" data-metric="bpm">Tempo</button>
+              </div>
+            </div>
+          </div>
+          <div class="chart-summary-row">
+            <div class="chart-summary-stats" id="chartSummaryStats"></div>
+            <div class="chart-readout" id="chartReadout">Hover or tap any attempt point for details</div>
+          </div>
+          <div class="chart-wrap" id="scoreChartContainer"></div>
+        </div>
+
+        <!-- SCORES BY STARTING KEY -->
+        <div class="analytics-card" id="keyStatsSection">
+          <div class="analytics-header">
+            <div>
+              <h2>Scores by starting key</h2>
+              <span style="font-size:0.8rem;color:var(--muted)">Click a key to filter the graph above</span>
+            </div>
+            <div class="analytics-controls">
+              <div class="segmented" id="keyTabToggle" role="group" aria-label="Key filter tabs">
+                <button type="button" data-tab="played" class="active">Played</button>
+                <button type="button" data-tab="major">Major (13)</button>
+                <button type="button" data-tab="minor">Minor (11)</button>
+              </div>
+            </div>
+          </div>
+          <div class="key-stats-grid" id="keyStatsGrid"></div>
+        </div>
+
         <div class="history-card" id="historySection" hidden>
           <div class="section-heading" style="margin-bottom:0.5rem">
             <h2>Recent sessions</h2>
-            <span id="historyCount"></span>
+            <div style="display:flex;align-items:center;gap:0.75rem">
+              <span id="historyCount"></span>
+              <button class="btn ghost" id="toggleAllHistory" type="button" style="padding:0.25rem 0.6rem;font-size:0.8rem" hidden>Show all</button>
+            </div>
           </div>
           <div style="overflow-x:auto">
             <table class="history-table">
               <thead>
                 <tr>
+                  <th>#</th>
                   <th>Level</th>
+                  <th>Key</th>
                   <th>Piece</th>
                   <th>Grade</th>
                   <th>Score</th>
@@ -884,7 +1125,8 @@
             <div>
               <span class="results-total-score" id="resScore">0</span>
               <span style="color:var(--muted);font-weight:600"> pts</span>
-              <span class="new-best-badge" id="resNewBest" hidden>New Best</span>
+              <span class="new-best-badge" id="resNewBest" hidden>New Level Best</span>
+              <span class="new-best-badge" id="resKeyBest" hidden>New Key Best</span>
             </div>
             <div class="rating-delta" id="resRatingDelta">+25 Rating</div>
           </div>
