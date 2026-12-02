@@ -178,6 +178,131 @@
     }
   ];
 
+  // Dedicated 8-level curriculum for the "Scale & Chord Patterns" section
+  const PATTERN_LEVELS = [
+    {
+      level: 1,
+      name: "5-Finger Scales & Triads",
+      subtitle: "Single hand, C major stepwise patterns & tonic/dominant broken triads",
+      hands: 1,
+      defaultStaffMode: "treble",
+      keys: ["C"],
+      meters: [{ numerator: 4, denominator: 4 }],
+      targetBpm: 74,
+      scoreMultiplier: 1.0,
+      tags: ["1 Hand", "5-Finger Scales", "Broken Triads", "Quarters & Halves"]
+    },
+    {
+      level: 2,
+      name: "Octave Scales & Broken Chords",
+      subtitle: "Single hand (RH or LH), 1-octave scales & triad inversions in 3/4 & 4/4",
+      hands: 1,
+      defaultStaffMode: "treble",
+      keys: ["C", "G", "F", "Am"],
+      meters: [
+        { numerator: 4, denominator: 4 },
+        { numerator: 3, denominator: 4 }
+      ],
+      targetBpm: 80,
+      scoreMultiplier: 1.25,
+      tags: ["1 Hand", "Octave Scales", "Triad Inversions", "Eighth Runs"]
+    },
+    {
+      level: 3,
+      name: "Hands-Together Scales & Cadences",
+      subtitle: "Parallel & contrary-motion scales with I–IV–V–I harmonic cadences",
+      hands: 2,
+      defaultStaffMode: "grand",
+      keys: ["C", "G", "F", "D", "Am", "Dm", "Em"],
+      meters: [
+        { numerator: 4, denominator: 4 },
+        { numerator: 3, denominator: 4 }
+      ],
+      targetBpm: 78,
+      scoreMultiplier: 1.55,
+      tags: ["2 Hands", "Contrary Motion", "Cadence Chords", "Major & Minor"]
+    },
+    {
+      level: 4,
+      name: "Inversions, Alberti & Arpeggios",
+      subtitle: "Root/1st/2nd triad inversions, Alberti studies & 6/8 rolling broken chords",
+      hands: 2,
+      defaultStaffMode: "grand",
+      keys: ["C", "G", "D", "F", "Bb", "Am", "Em", "Dm"],
+      meters: [
+        { numerator: 4, denominator: 4 },
+        { numerator: 3, denominator: 4 },
+        { numerator: 6, denominator: 8 }
+      ],
+      targetBpm: 82,
+      scoreMultiplier: 1.9,
+      tags: ["All Triad Inversions", "Alberti Etudes", "6/8 Arpeggios", "Harmonic Minor"]
+    },
+    {
+      level: 5,
+      name: "Dominant 7ths & Czerny Studies",
+      subtitle: "7th-chord inversions (6/5, 4/3, 4/2), 16th-note scale bursts & hand swaps",
+      hands: 2,
+      defaultStaffMode: "grand",
+      keys: ["G", "D", "A", "F", "Bb", "Eb", "Am", "Em", "Dm", "Gm", "Cm"],
+      meters: [
+        { numerator: 4, denominator: 4 },
+        { numerator: 3, denominator: 4 },
+        { numerator: 6, denominator: 8 }
+      ],
+      targetBpm: 84,
+      scoreMultiplier: 2.3,
+      tags: ["7th Inversions", "16th Scale Runs", "Secondary Dominants", "Hand Swaps"]
+    },
+    {
+      level: 6,
+      name: "Triplet Arpeggios & Modulating Drills",
+      subtitle: "Triplet broken chords, two-voice pedal scales & circle-of-fifths key shifts",
+      hands: 2,
+      defaultStaffMode: "grand",
+      keys: ["D", "A", "E", "Bb", "Eb", "Ab", "Em", "Bm", "Gm", "Cm", "Fm"],
+      meters: [
+        { numerator: 4, denominator: 4 },
+        { numerator: 3, denominator: 4 }
+      ],
+      targetBpm: 82,
+      scoreMultiplier: 2.8,
+      tags: ["Key Modulations", "Triplet Arpeggios", "2-Voice Patterns", "Up to 4 #/b"]
+    },
+    {
+      level: 7,
+      name: "Chromatic, Extended & Multi-Key Etudes",
+      subtitle: "All keys, 7th/9th arpeggios, chromatic passing scales & modulating cycles",
+      hands: 2,
+      defaultStaffMode: "grand",
+      keys: ["A", "E", "B", "Eb", "Ab", "Db", "F#m", "C#m", "Cm", "Fm", "Bbm"],
+      meters: [
+        { numerator: 4, denominator: 4 },
+        { numerator: 3, denominator: 4 },
+        { numerator: 6, denominator: 8 }
+      ],
+      targetBpm: 84,
+      scoreMultiplier: 3.4,
+      tags: ["All Keys", "Chromatic Scales", "Extended Arpeggios", "Circle of 5ths"]
+    },
+    {
+      level: 8,
+      name: "Virtuoso Technical Etudes",
+      subtitle: "Rapid 16th/sextuplet runs, diminished-7th chains & remote-key modulations",
+      hands: 2,
+      defaultStaffMode: "grand",
+      keys: ["E", "B", "F#", "Ab", "Db", "Gb", "F#m", "C#m", "G#m", "Fm", "Bbm"],
+      meters: [
+        { numerator: 4, denominator: 4 },
+        { numerator: 3, denominator: 4 },
+        { numerator: 2, denominator: 4 }
+      ],
+      targetBpm: 86,
+      scoreMultiplier: 4.1,
+      tags: ["Sextuplets & 16ths", "Diminished 7ths", "Contrary Motion", "Remote Keys"]
+    }
+  ];
+
   // Utility random helpers (supports optional seeded PRNG for deterministic testing)
   function createRng(seed) {
     if (!Number.isFinite(seed)) {
@@ -2964,303 +3089,10 @@
     return `${formName} in ${keyName}`;
   }
 
-  /**
-   * Generate a full musical sight-reading score for any difficulty level (1-8).
-   * Options:
-   *   level: 1..8
-   *   measureCount: 8 | 16 | 32
-   *   sourceMode: "mixed" | "procedural" | "repertoire"
-   *   keyId: "auto" | keyId from KEY_SPECS
-   *   handMode: "treble" | "bass" (used for 1-hand levels 1-2)
-   *   seed: optional integer for deterministic generation
-   */
-  function generateSightreadingScore(options = {}) {
-    const levelNum = clamp(Number(options.level) || 1, 1, DIFFICULTY_LEVELS.length);
-    const levelDef = DIFFICULTY_LEVELS[levelNum - 1];
-    const measureCount = [8, 16, 32].includes(Number(options.measureCount)) ? Number(options.measureCount) : 32;
-    const sourceMode = ["mixed", "procedural", "repertoire"].includes(options.sourceMode) ? options.sourceMode : "mixed";
-    const rng = createRng(options.seed);
-
-    const initialKeyId = (options.keyId && options.keyId !== "auto" && KEY_SPECS[options.keyId])
-      ? options.keyId
-      : pick(levelDef.keys, rng);
-    const staffMode = levelDef.hands === 1
-      ? (options.handMode === "bass" ? "bass" : "treble")
-      : "grand";
-
-    const measures = [];
-    let currentKeyId = initialKeyId;
-    let currentMeter = pick(levelDef.meters, rng);
-    let prevMelodyPitch = null;
-    let prevBassMidi = 46;
-    let contourBias = rng() < 0.5 ? 1 : -1;
-    let usedFragments = [];
-    const usedFragmentIds = new Set();
-    let lastProgSig = "";
-    let lastTexture = "";
-    let lastMelodicStyle = "";
-    let openingTexture = "";
-    let openingMelodicStyle = "";
-    let openingMeter = currentMeter;
-
-    const matchingFragments = (modeFilter, allowRepeats = false) => CLASSICAL_FRAGMENTS.filter((f) => (
-      levelNum >= f.minLevel
-      && levelNum <= f.maxLevel
-      && (levelDef.hands === f.hands)
-      && (!modeFilter || f.mode === modeFilter)
-      && (allowRepeats || !usedFragmentIds.has(f.id))
-    ));
-
-    let phraseIdx = 0;
-
-    while (measures.length < measureCount) {
-      const barsRemaining = measureCount - measures.length;
-      const isFirstPhrase = measures.length === 0;
-      const isLastPhrase = barsRemaining <= 4;
-
-      // Determine whether this phrase uses a curated classical fragment
-      const wantFragment = (
-        sourceMode === "repertoire"
-        || (sourceMode === "mixed" && rng() < 0.40)
-      );
-
-      if (wantFragment && barsRemaining >= 4) {
-        const spec = keySpec(currentKeyId);
-        let candidates = matchingFragments(spec.mode, false).filter((f) => f.bars.length <= barsRemaining);
-        if (!candidates.length && options.keyId === "auto") {
-          candidates = matchingFragments(null, false).filter((f) => f.bars.length <= barsRemaining);
-        }
-        // In pure repertoire mode, only allow repeats after exhausting all unique fragments
-        if (!candidates.length && sourceMode === "repertoire") {
-          candidates = matchingFragments(spec.mode, true).filter((f) => f.bars.length <= barsRemaining);
-          if (!candidates.length) {
-            candidates = matchingFragments(null, true).filter((f) => f.bars.length <= barsRemaining);
-          }
-        }
-        if (candidates.length) {
-          const frag = pick(candidates, rng);
-          usedFragmentIds.add(frag.id);
-          let fragKey = currentKeyId;
-          if (keySpec(fragKey).mode !== frag.mode) {
-            const matchingKeys = levelDef.keys.filter((k) => keySpec(k).mode === frag.mode);
-            fragKey = matchingKeys.length ? pick(matchingKeys, rng) : (frag.mode === "minor" ? "Am" : "C");
-          }
-          const fragMeasures = realizeClassicalFragment(frag, fragKey, staffMode, measures.length);
-          measures.push(...fragMeasures);
-          usedFragments.push(`${frag.title} (${frag.composer})`);
-          currentKeyId = fragKey;
-          currentMeter = frag.meter;
-          phraseIdx += Math.ceil(fragMeasures.length / 4);
-          prevMelodyPitch = null;
-          continue;
-        }
-      }
-
-      // Procedural musical phrase (4 bars)
-      let modulatedHere = false;
-      let meterChangedHere = false;
-
-      // Mid-piece key signature modulation for Level 6+ (and occasional relative-key B-section in 32-bar Level 5)
-      if (!isFirstPhrase && levelNum >= 6 && (phraseIdx % 2 === 1 || levelNum >= 8)) {
-        const shouldModulate = levelNum >= 8 ? rng() < 0.78 : levelNum === 7 ? rng() < 0.68 : rng() < 0.62;
-        if (shouldModulate) {
-          if (isLastPhrase && currentKeyId !== initialKeyId && rng() < 0.7) {
-            currentKeyId = initialKeyId;
-            modulatedHere = true;
-          } else {
-            const targets = modulationTargetsForKey(currentKeyId, levelNum);
-            const nextKey = pick(targets, rng);
-            if (nextKey !== currentKeyId) {
-              currentKeyId = nextKey;
-              modulatedHere = true;
-            }
-          }
-        }
-      }
-
-      // Optional mid-piece meter change for Level 7+ (or contrasting episode on page 3 of a 32-bar Level 6 piece)
-      if (!isFirstPhrase && levelNum >= 7 && levelDef.meters.length > 1 && rng() < 0.42) {
-        const otherMeters = levelDef.meters.filter(
-          (m) => m.numerator !== currentMeter.numerator || m.denominator !== currentMeter.denominator
-        );
-        if (otherMeters.length) {
-          currentMeter = pick(otherMeters, rng);
-          meterChangedHere = true;
-        }
-      }
-
-      const phraseBars = Math.min(4, barsRemaining);
-      const { chords, signature: progSig } = choosePhraseChords(
-        currentKeyId,
-        levelNum,
-        isLastPhrase,
-        rng,
-        lastProgSig
-      );
-      lastProgSig = progSig;
-
-      // Shift texture & melodic character across phrases so 4-page pieces evolve like real multi-section works!
-      const texture = chooseAccompanimentTexture(levelNum, currentMeter, rng, lastTexture);
-      const melodicStyle = chooseMelodicStyle(levelNum, currentMeter, rng, lastMelodicStyle);
-      lastTexture = texture;
-      lastMelodicStyle = melodicStyle;
-      if (!openingTexture) {
-        openingTexture = texture;
-        openingMelodicStyle = melodicStyle;
-        openingMeter = currentMeter;
-      }
-
-      const motifRhythmA = pickRhythmPattern(currentMeter, levelNum, rng);
-      let motifRhythmB = pickRhythmPattern(currentMeter, levelNum, rng);
-      if (JSON.stringify(motifRhythmB) === JSON.stringify(motifRhythmA)) {
-        motifRhythmB = pickRhythmPattern(currentMeter, levelNum, rng);
-      }
-
-      const spec = keySpec(currentKeyId);
-      const measureSlots = currentMeter.numerator * (4 / currentMeter.denominator) * SLOTS_PER_QUARTER;
-
-      let melodyMin;
-      let melodyMax;
-      if (staffMode === "bass") {
-        melodyMin = levelNum === 1 ? 48 : 43;
-        melodyMax = levelNum === 1 ? 57 : 60;
-      } else {
-        melodyMin = 60;
-        melodyMax = levelNum === 1 ? 69 : levelNum === 2 ? 74 : levelNum <= 4 ? 77 : levelNum <= 6 ? 81 : 84;
-      }
-
-      // Pre-realize the 4 chords of this phrase so walking bass knows the upcoming bar's bass note!
-      const realizedChords = [];
-      let simBassMidi = prevBassMidi;
-      for (let b = 0; b < phraseBars; b += 1) {
-        const realized = realizeChord(currentKeyId, chords[b % chords.length], {
-          bassRange: levelNum >= 7 ? [36, 48] : [38, 49],
-          trebleRange: [melodyMin, melodyMax],
-          prevBassMidi: simBassMidi
-        });
-        simBassMidi = realized.bassPitch.midi;
-        realizedChords.push(realized);
-      }
-      prevBassMidi = simBassMidi;
-
-      let bar0Contour = null;
-
-      for (let b = 0; b < phraseBars; b += 1) {
-        const barNumber = measures.length;
-        const isCadenceBar = b === phraseBars - 1;
-        const isFinalBar = barNumber === measureCount - 1;
-        const chord = chords[b % chords.length];
-        const realized = realizedChords[b];
-        const nextRealized = realizedChords[b + 1] || realized;
-
-        const barRhythm = isFinalBar
-          ? cadenceRhythmForMeter(currentMeter, levelNum, rng)
-          : isCadenceBar
-          ? (rng() < 0.65 ? cadenceRhythmForMeter(currentMeter, levelNum, rng) : motifRhythmB)
-          : melodicStyle === "sequence"
-          ? motifRhythmA
-          : (b === 0 || b === 2 ? motifRhythmA : (rng() < 0.45 ? motifRhythmA : motifRhythmB));
-
-        const melodyStaff = staffMode === "bass" ? "bass" : "treble";
-        const useRhPolyphony = staffMode === "grand" && levelNum >= 6 && texture !== "polyphonic" && b < 3 && rng() < 0.35;
-
-        const melodyResult = generateMelodyMeasure({
-          realizedChord: realized,
-          meter: currentMeter,
-          level: levelNum,
-          staff: melodyStaff,
-          voice: "1",
-          stemDirection: useRhPolyphony ? "up" : "",
-          minMidi: melodyMin,
-          maxMidi: melodyMax,
-          rhythmPattern: barRhythm,
-          prevPitch: prevMelodyPitch,
-          contourBias,
-          isCadenceBar,
-          isFinalBar,
-          addHarmonyIntervals: staffMode === "grand" && levelNum >= 4 && !useRhPolyphony,
-          measureIndex: barNumber,
-          melodicStyle,
-          sequenceContour: (melodicStyle === "sequence" && (b === 1 || b === 2)) ? bar0Contour : null,
-          rng
-        });
-
-        if (b === 0) bar0Contour = melodyResult.intervals;
-        prevMelodyPitch = melodyResult.endPitch;
-        contourBias = melodyResult.contourBias;
-
-        const allEvents = [...melodyResult.events];
-
-        // Optional RH inner voice (2-voice treble counterpoint for Level 6+)
-        if (useRhPolyphony) {
-          const rhMidis = melodyResult.events
-            .filter((e) => !e.rest && e.pitches?.length)
-            .map((e) => Math.min(...e.pitches.map((p) => p.midi)));
-          const minRhMidi = rhMidis.length ? Math.min(...rhMidis) : 67;
-          const maxRhMidi = rhMidis.length ? Math.max(...rhMidis) : 72;
-          const innerCandidate = realized.pool.find(
-            (p) => p.midi >= 60 && p.midi <= minRhMidi - 3 && maxRhMidi - p.midi <= 11
-          );
-          if (innerCandidate) {
-            const innerSlots = measureSlots === 48 ? [24, 24] : [measureSlots];
-            let slotCur = 0;
-            innerSlots.forEach((ds) => {
-              allEvents.push({
-                slot: slotCur,
-                rest: false,
-                pitches: [innerCandidate],
-                staff: "treble",
-                voice: "1b",
-                stemDirection: "down",
-                ...durationMetaFromSlots(ds),
-                beams: [],
-                tuplets: [],
-                ties: []
-              });
-              slotCur += ds;
-            });
-          }
-        }
-
-        // Accompaniment for 2-hand levels
-        if (staffMode === "grand") {
-          const lhEvents = generateAccompanimentMeasure({
-            realizedChord: realized,
-            nextBassMidi: nextRealized.bassPitch.midi,
-            meter: currentMeter,
-            level: levelNum,
-            texture,
-            isFinalBar,
-            measureIndex: barNumber,
-            rng
-          });
-          allEvents.push(...lhEvents);
-        }
-
-        const labelParts = [];
-        if (b === 0 && modulatedHere) labelParts.push(`Modulation → ${spec.name}`);
-        if (b === 0 && meterChangedHere) labelParts.push(`${currentMeter.numerator}/${currentMeter.denominator}`);
-
-        measures.push({
-          measureIndex: barNumber,
-          keyId: currentKeyId,
-          keySignature: spec.keySignature,
-          keyName: spec.name,
-          timeSignature: `${currentMeter.numerator}/${currentMeter.denominator}`,
-          numerator: currentMeter.numerator,
-          denominator: currentMeter.denominator,
-          slotsPerQuarter: SLOTS_PER_QUARTER,
-          targetsPerMeasure: measureSlots,
-          targets: compileMeasureTargets(measureSlots, allEvents),
-          sectionLabel: labelParts.join(" · "),
-          chordLabel: chord.label
-        });
-      }
-
-      phraseIdx += 1;
-    }
-
-    // Mark barlines: double barline before any key/meter change, END barline on final measure
+  // ============================================================================
+  // SHARED FINALIZER FOR GENERATED SCORES
+  // ============================================================================
+  function finalizeScore(measures, meta) {
     for (let i = 0; i < measures.length; i += 1) {
       const m = measures[i];
       const next = measures[i + 1];
@@ -3277,43 +3109,1039 @@
       (sum, m) => sum + (m.numerator * (4 / m.denominator)),
       0
     );
-
-    const uniqueFragments = [...new Set(usedFragments)];
-    const initialSpec = keySpec(measures[0]?.keyId || initialKeyId);
+    const initialKeyId = measures[0]?.keyId || meta.initialKeyId;
+    const initialSpec = keySpec(initialKeyId);
     const hasKeyChange = measures.some((m) => m.keySignature !== measures[0].keySignature);
     const subtitleParts = [
-      `Level ${levelDef.level}: ${levelDef.name}`,
+      `Level ${meta.levelDef.level}: ${meta.levelDef.name}`,
       initialSpec.name + (hasKeyChange ? " (modulating)" : ""),
       `${measures.length} bars`
     ];
 
-    const title = uniqueFragments.length === 1 && sourceMode === "repertoire"
-      ? uniqueFragments[0]
-      : uniqueFragments.length > 1 && sourceMode === "repertoire"
-      ? `Classical Anthology — ${initialSpec.name}`
-      : compositionCharacterTitle(
-        openingTexture,
-        openingMelodicStyle,
-        openingMeter,
-        initialSpec.name,
-        levelDef,
-        staffMode
-      );
-
     return {
-      id: `sightreading:L${levelDef.level}:${Date.now()}`,
-      title,
+      id: `sightreading:${meta.section}:L${meta.levelDef.level}:${Date.now()}`,
+      section: meta.section,
+      title: meta.title,
       subtitle: subtitleParts.join(" · "),
-      level: levelDef.level,
-      levelDef,
-      staffMode,
-      initialKeyId: measures[0]?.keyId || initialKeyId,
+      level: meta.levelDef.level,
+      levelDef: meta.levelDef,
+      staffMode: meta.staffMode,
+      initialKeyId,
       hasKeyChange,
-      usedFragments: uniqueFragments,
+      usedFragments: meta.usedFragments || [],
       measureCount: measures.length,
       totalQuarterNoteBeats,
       measures
     };
+  }
+
+  // ============================================================================
+  // SECTION 1: SCALE & CHORD PATTERNS GENERATOR (8 LEVELS, FULL 32-BAR STUDIES)
+  // ============================================================================
+  function patternStepGrid(meter, level, studyType, rng) {
+    const meterKey = `${meter.numerator}/${meter.denominator}`;
+    const measureSlots = meter.numerator * (4 / meter.denominator) * SLOTS_PER_QUARTER;
+    if (level === 1) {
+      return { stepSlots: 12, count: Math.floor(measureSlots / 12), isTuplet: false };
+    }
+    if (level <= 4) {
+      return { stepSlots: 6, count: Math.floor(measureSlots / 6), isTuplet: false };
+    }
+    if (level === 5) {
+      if (meterKey === "6/8") return { stepSlots: 6, count: 6, isTuplet: false };
+      return studyType === "scaleWave" && rng() < 0.45
+        ? { stepSlots: 3, count: Math.floor(measureSlots / 3), isTuplet: false }
+        : { stepSlots: 6, count: Math.floor(measureSlots / 6), isTuplet: false };
+    }
+    if (level === 6) {
+      if (meterKey !== "6/8" && (studyType === "virtuosoArpeggio" || studyType === "brokenInversions")) {
+        return { stepSlots: 4, count: Math.floor(measureSlots / 4), isTuplet: true };
+      }
+      return { stepSlots: 6, count: Math.floor(measureSlots / 6), isTuplet: false };
+    }
+    if (level === 7) {
+      if (meterKey === "6/8") return { stepSlots: 6, count: 6, isTuplet: false };
+      if (studyType === "virtuosoArpeggio") {
+        return { stepSlots: 4, count: Math.floor(measureSlots / 4), isTuplet: true };
+      }
+      return rng() < 0.5
+        ? { stepSlots: 3, count: Math.floor(measureSlots / 3), isTuplet: false }
+        : { stepSlots: 4, count: Math.floor(measureSlots / 4), isTuplet: true };
+    }
+    // Level 8
+    if (meterKey === "6/8") return { stepSlots: 3, count: 12, isTuplet: false };
+    if (studyType === "virtuosoArpeggio" && rng() < 0.45) {
+      return { stepSlots: 2, count: Math.floor(measureSlots / 2), isTuplet: true };
+    }
+    return { stepSlots: 3, count: Math.floor(measureSlots / 3), isTuplet: false };
+  }
+
+  function buildScaleRunPitches(scalePool, startIdx, count, direction, chromaticPassing, keyId, rng) {
+    const out = [];
+    let idx = clamp(startIdx, 0, Math.max(0, scalePool.length - 1));
+    let dir = direction;
+    for (let i = 0; i < count; i += 1) {
+      if (chromaticPassing && i > 0 && i % 4 === 2 && i < count - 1) {
+        const nextIdx = clamp(idx + dir, 0, scalePool.length - 1);
+        const curMidi = scalePool[idx].midi;
+        const nextMidi = scalePool[nextIdx].midi;
+        if (Math.abs(nextMidi - curMidi) === 2) {
+          out.push(respellMidiForKey(curMidi + Math.sign(nextMidi - curMidi), keyId));
+          continue;
+        }
+      }
+      out.push(scalePool[idx]);
+      if (idx + dir >= scalePool.length || idx + dir < 0) {
+        dir = -dir;
+      }
+      idx = clamp(idx + dir, 0, scalePool.length - 1);
+      // Gentle turn-around halfway through long 16-note bars to create classic Hanon/Czerny waves
+      if (count >= 12 && i === Math.floor(count / 2) - 1 && rng() < 0.65) {
+        dir = -dir;
+      }
+    }
+    return { pitches: out, endIdx: idx, endDir: dir };
+  }
+
+  function buildArpeggioPatternPitches(chordPool, count, inversionStep, ascendingFirst) {
+    if (!chordPool.length) return [];
+    const baseIdx = clamp(inversionStep % Math.max(1, chordPool.length - 3), 0, Math.max(0, chordPool.length - 1));
+    const spanLen = Math.min(chordPool.length, 4);
+    const windowPitches = [];
+    for (let i = 0; i < spanLen; i += 1) {
+      windowPitches.push(chordPool[Math.min(chordPool.length - 1, baseIdx + i)]);
+    }
+    const wave = ascendingFirst
+      ? [...windowPitches, ...windowPitches.slice(1, -1).reverse()]
+      : [...windowPitches.slice().reverse(), ...windowPitches.slice(1, -1)];
+    const cycle = wave.length ? wave : windowPitches;
+    const out = [];
+    for (let i = 0; i < count; i += 1) {
+      out.push(cycle[i % cycle.length]);
+    }
+    return out;
+  }
+
+  function makeStepEventsFromPitches(pitches, stepSlots, isTuplet, staff, voice, meter, stemDirection = "") {
+    const events = [];
+    const tupletGroupSize = stepSlots === 4 ? 3 : stepSlots === 2 ? 6 : 0;
+    pitches.forEach((pitch, idx) => {
+      const slot = idx * stepSlots;
+      const meta = durationMetaFromSlots(stepSlots, isTuplet);
+      const tuplets = [];
+      let tupletGroupId = 0;
+      if (isTuplet && tupletGroupSize > 0) {
+        const posInGroup = idx % tupletGroupSize;
+        tupletGroupId = Math.floor(idx / tupletGroupSize) + 1;
+        if (posInGroup === 0) tuplets.push({ type: "start", number: "1", bracketed: false, showNumber: true });
+        if (posInGroup === tupletGroupSize - 1) tuplets.push({ type: "stop", number: "1", bracketed: false, showNumber: true });
+      }
+      events.push({
+        slot,
+        rest: false,
+        pitches: Array.isArray(pitch) ? pitch : [pitch],
+        staff,
+        voice,
+        stemDirection,
+        ...meta,
+        tupletGroupId,
+        beams: [],
+        tuplets,
+        ties: []
+      });
+    });
+    assignBeamsToVoiceEvents(events, meter.numerator, meter.denominator);
+    return events;
+  }
+
+  function generateScaleChordPatternScore(options = {}) {
+    const levelNum = clamp(Number(options.level) || 1, 1, PATTERN_LEVELS.length);
+    const levelDef = PATTERN_LEVELS[levelNum - 1];
+    const measureCount = [8, 16, 32].includes(Number(options.measureCount)) ? Number(options.measureCount) : 32;
+    const rng = createRng(options.seed);
+
+    const initialKeyId = (options.keyId && options.keyId !== "auto" && KEY_SPECS[options.keyId])
+      ? options.keyId
+      : pick(levelDef.keys, rng);
+    const staffMode = levelDef.hands === 1
+      ? (options.handMode === "bass" ? "bass" : "treble")
+      : "grand";
+    const homeMeter = pick(levelDef.meters, rng);
+
+    // Pick ONE coherent technical study type for the entire 32-bar exercise
+    const studyPools = {
+      1: ["scaleWave", "brokenInversions"],
+      2: ["scaleWave", "brokenInversions"],
+      3: ["scaleWave", "contraryScale", "brokenInversions", "cadenceStudy"],
+      4: ["brokenInversions", "albertiEtude", "contraryScale", "cadenceStudy", "scaleWave"],
+      5: ["brokenInversions", "albertiEtude", "scaleWave", "cadenceStudy", "contraryScale"],
+      6: ["virtuosoArpeggio", "brokenInversions", "albertiEtude", "contraryScale", "cadenceStudy"],
+      7: ["virtuosoArpeggio", "scaleWave", "brokenInversions", "albertiEtude", "contraryScale"],
+      8: ["virtuosoArpeggio", "scaleWave", "brokenInversions", "contraryScale", "cadenceStudy"]
+    };
+    const studyType = pick(studyPools[levelNum] || ["scaleWave", "brokenInversions"], rng);
+
+    const studyTitles = {
+      scaleWave: levelNum <= 2 ? "Scale Pattern Study" : "Czerny-Style Scale Etude",
+      contraryScale: "Contrary-Motion Scale & Cadence Study",
+      brokenInversions: levelNum >= 5 ? "7th-Chord Inversion Arpeggio Study" : "Triad Inversion Arpeggio Study",
+      albertiEtude: "Alberti & Scale Finger Etude",
+      cadenceStudy: "Harmonic Cadence & Inversion Study",
+      virtuosoArpeggio: "Modulating Arpeggio & Scale Etude"
+    };
+
+    const measures = [];
+    let currentKeyId = initialKeyId;
+    let prevBassMidi = 45;
+    let lastProgSig = "";
+    const totalSections = Math.max(1, Math.ceil(measureCount / 8));
+
+    for (let secIdx = 0; secIdx < totalSections && measures.length < measureCount; secIdx += 1) {
+      const isFirstSec = secIdx === 0;
+      const isLastSec = secIdx === totalSections - 1;
+      let modulatedHere = false;
+
+      // On Level 6+, modulate cleanly at 8-bar section boundaries (and return home on final 8 bars)
+      if (!isFirstSec && levelNum >= 6) {
+        if (isLastSec && currentKeyId !== initialKeyId) {
+          currentKeyId = initialKeyId;
+          modulatedHere = true;
+        } else if (!isLastSec) {
+          const targets = modulationTargetsForKey(currentKeyId, levelNum);
+          const nextKey = pick(targets, rng);
+          if (nextKey !== currentKeyId) {
+            currentKeyId = nextKey;
+            modulatedHere = true;
+          }
+        }
+      }
+
+      const spec = keySpec(currentKeyId);
+      const secBars = Math.min(8, measureCount - measures.length);
+      const grid = patternStepGrid(homeMeter, levelNum, studyType, rng);
+      const measureSlots = homeMeter.numerator * (4 / homeMeter.denominator) * SLOTS_PER_QUARTER;
+
+      // Build two coherent 4-bar progressions for this 8-bar section
+      const p1 = choosePhraseChords(currentKeyId, Math.max(levelNum, 3), false, rng, lastProgSig);
+      lastProgSig = p1.signature;
+      const p2 = choosePhraseChords(currentKeyId, Math.max(levelNum, 3), isLastSec, rng, lastProgSig);
+      lastProgSig = p2.signature;
+      const secChords = [...p1.chords, ...p2.chords];
+
+      // Ranges: strict separation (RH >= 60, LH <= 59) for grand staff
+      const rhMin = staffMode === "bass" ? (levelNum === 1 ? 48 : 43) : 60;
+      const rhMax = staffMode === "bass" ? (levelNum === 1 ? 57 : 59) : (levelNum === 1 ? 69 : levelNum === 2 ? 74 : levelNum <= 4 ? 79 : 84);
+      const lhMin = levelNum >= 7 ? 36 : 40;
+      const lhMax = 58;
+
+      const swapHandsInSection = staffMode === "grand" && secIdx === 2 && levelNum >= 3 && (studyType === "scaleWave" || studyType === "albertiEtude" || studyType === "brokenInversions");
+
+      for (let b = 0; b < secBars; b += 1) {
+        const barNumber = measures.length;
+        const isFinalBar = barNumber === measureCount - 1;
+        const chord = secChords[b % secChords.length];
+        const realized = realizeChord(currentKeyId, chord, {
+          bassRange: levelNum >= 7 ? [36, 48] : [38, 49],
+          trebleRange: [rhMin, rhMax],
+          prevBassMidi
+        });
+        prevBassMidi = realized.bassPitch.midi;
+
+        const raisedLeading = spec.mode === "minor" && (chord.degree === 4 || chord.degree === 6);
+        const rhScale = scalePoolInRange(currentKeyId, rhMin, rhMax, raisedLeading);
+        const lhScale = scalePoolInRange(currentKeyId, lhMin, lhMax, raisedLeading);
+        const rhChordPool = realized.pool.filter((p) => p.midi >= rhMin && p.midi <= rhMax);
+        const lhChordPool = realized.pool.filter((p) => p.midi >= lhMin && p.midi <= lhMax);
+
+        const allEvents = [];
+        const activeSingleStaff = staffMode === "bass" ? "bass" : "treble";
+
+        if (isFinalBar) {
+          // Grounded final tonic resolution
+          const tonicRh = placePitchInRange(spellDegree(currentKeyId, 0, 4, 0), rhMin, rhMax, (rhMin + rhMax) / 2);
+          const rhChord = staffMode === "grand" && levelNum >= 4
+            ? [realized.upperTones.find((p) => p.midi < tonicRh.midi && p.midi >= 60) || tonicRh, tonicRh]
+            : [tonicRh];
+          const uniqueRh = [...new Map(rhChord.map((p) => [p.midi, p])).values()].sort((a, c) => a.midi - c.midi);
+          allEvents.push(...makeStepEventsFromPitches([uniqueRh], measureSlots, false, activeSingleStaff, "1", homeMeter));
+          if (staffMode === "grand") {
+            allEvents.push(...generateAccompanimentMeasure({
+              realizedChord: realized,
+              meter: homeMeter,
+              level: levelNum,
+              texture: "sustained",
+              isFinalBar: true,
+              measureIndex: barNumber,
+              rng
+            }));
+          }
+        } else if (staffMode !== "grand") {
+          // 1-hand pattern (Levels 1-2)
+          let pitches;
+          if (studyType === "brokenInversions" || (b % 4 === 2)) {
+            pitches = buildArpeggioPatternPitches(rhChordPool, grid.count, b, b % 2 === 0);
+          } else {
+            const startIdx = Math.max(0, rhScale.findIndex((p) => p.midi >= (rhChordPool[0]?.midi ?? rhMin)));
+            pitches = buildScaleRunPitches(rhScale, startIdx, grid.count, b % 2 === 0 ? 1 : -1, false, currentKeyId, rng).pitches;
+          }
+          allEvents.push(...makeStepEventsFromPitches(pitches, grid.stepSlots, grid.isTuplet, activeSingleStaff, "1", homeMeter));
+        } else if (studyType === "contraryScale" && (b % 4 < 2)) {
+          // Contrary-motion scales: RH ascends from low treble while LH descends from high bass!
+          const rhStart = b % 2 === 0 ? 0 : Math.min(rhScale.length - 1, Math.max(4, grid.count));
+          const lhStart = b % 2 === 0 ? lhScale.length - 1 : Math.max(0, lhScale.length - 1 - Math.max(4, grid.count));
+          const rhDir = b % 2 === 0 ? 1 : -1;
+          const lhDir = -rhDir;
+          const rhPitches = buildScaleRunPitches(rhScale, rhStart, grid.count, rhDir, levelNum >= 7, currentKeyId, rng).pitches;
+          const lhPitches = buildScaleRunPitches(lhScale, lhStart, grid.count, lhDir, levelNum >= 7, currentKeyId, rng).pitches;
+          allEvents.push(...makeStepEventsFromPitches(rhPitches, grid.stepSlots, grid.isTuplet, "treble", "1", homeMeter));
+          allEvents.push(...makeStepEventsFromPitches(lhPitches, grid.stepSlots, grid.isTuplet, "bass", "2", homeMeter));
+        } else if (studyType === "cadenceStudy") {
+          // Alternating blocked inversions and broken chord arpeggios
+          const rhTriad = rhChordPool.slice(0, Math.min(3, rhChordPool.length));
+          const lhTriad = realized.lhVoicing.slice(0, Math.min(3, realized.lhVoicing.length));
+          if (b % 2 === 0) {
+            const beatCount = Math.floor(measureSlots / 12);
+            const rhPitches = [];
+            for (let k = 0; k < beatCount; k += 1) {
+              const invStart = k % Math.max(1, rhChordPool.length - 2);
+              const blk = rhChordPool.slice(invStart, invStart + Math.min(3, rhChordPool.length))
+                .filter((p, _, arr) => p.midi - arr[0].midi <= 12);
+              rhPitches.push(blk.length ? blk : rhTriad);
+            }
+            allEvents.push(...makeStepEventsFromPitches(rhPitches, 12, false, "treble", "1", homeMeter));
+            allEvents.push(...generateAccompanimentMeasure({
+              realizedChord: realized,
+              meter: homeMeter,
+              level: levelNum,
+              texture: levelNum >= 5 ? "walking" : "sustained",
+              isFinalBar: false,
+              measureIndex: barNumber,
+              rng
+            }));
+          } else {
+            const rhPitches = buildArpeggioPatternPitches(rhChordPool, grid.count, b, true);
+            allEvents.push(...makeStepEventsFromPitches(rhPitches, grid.stepSlots, grid.isTuplet, "treble", "1", homeMeter));
+            allEvents.push(...makeStepEventsFromPitches([lhTriad], measureSlots, false, "bass", "2", homeMeter));
+          }
+        } else if (swapHandsInSection) {
+          // Hand-swap section (bars 17-24): LH plays the running scale/arpeggio while RH holds clean chords!
+          const lhPitches = studyType === "brokenInversions"
+            ? buildArpeggioPatternPitches(lhChordPool, grid.count, b, b % 2 === 0)
+            : buildScaleRunPitches(lhScale, b % 2 === 0 ? 1 : lhScale.length - 2, grid.count, b % 2 === 0 ? 1 : -1, levelNum >= 7, currentKeyId, rng).pitches;
+          const rhHold = rhChordPool.slice(0, Math.min(3, rhChordPool.length))
+            .filter((p, _, arr) => p.midi - arr[0].midi <= 12);
+          allEvents.push(...makeStepEventsFromPitches(
+            measureSlots === 48 ? [rhHold, rhHold] : [rhHold],
+            measureSlots === 48 ? 24 : measureSlots,
+            false,
+            "treble",
+            "1",
+            homeMeter
+          ));
+          allEvents.push(...makeStepEventsFromPitches(lhPitches, grid.stepSlots, grid.isTuplet, "bass", "2", homeMeter));
+        } else {
+          // Standard 2-hand scale / arpeggio / Alberti study
+          const useArp = studyType === "brokenInversions"
+            || studyType === "virtuosoArpeggio"
+            || (studyType === "albertiEtude" && b % 2 === 1);
+          let rhPitches;
+          if (useArp) {
+            rhPitches = buildArpeggioPatternPitches(rhChordPool, grid.count, b + secIdx, b % 2 === 0);
+          } else {
+            const anchorMidi = rhChordPool[b % Math.max(1, rhChordPool.length)]?.midi ?? rhMin;
+            const startIdx = Math.max(0, rhScale.findIndex((p) => p.midi >= anchorMidi));
+            rhPitches = buildScaleRunPitches(
+              rhScale,
+              startIdx,
+              grid.count,
+              b % 2 === 0 ? 1 : -1,
+              levelNum >= 6,
+              currentKeyId,
+              rng
+            ).pitches;
+          }
+          allEvents.push(...makeStepEventsFromPitches(rhPitches, grid.stepSlots, grid.isTuplet, "treble", "1", homeMeter));
+
+          const lhTexture = studyType === "albertiEtude"
+            ? (homeMeter.numerator === 3 ? "waltz" : "alberti")
+            : levelNum <= 3
+            ? "sustained"
+            : levelNum === 4
+            ? (b % 2 === 0 ? "sustained" : "broken")
+            : levelNum <= 6
+            ? (homeMeter.numerator === 3 ? "waltz" : "chorale")
+            : "walking";
+
+          allEvents.push(...generateAccompanimentMeasure({
+            realizedChord: realized,
+            meter: homeMeter,
+            level: levelNum,
+            texture: lhTexture,
+            isFinalBar: false,
+            measureIndex: barNumber,
+            rng
+          }));
+        }
+
+        let sectionLabel = "";
+        if (barNumber === 0) {
+          sectionLabel = `${studyTitles[studyType]} — ${spec.name}`;
+        } else if (b === 0) {
+          const parts = [`Part ${secIdx + 1}`];
+          if (modulatedHere) parts.push(`Modulation → ${spec.name}`);
+          if (swapHandsInSection) parts.push("LH Lead");
+          sectionLabel = parts.join(" · ");
+        }
+
+        measures.push({
+          measureIndex: barNumber,
+          keyId: currentKeyId,
+          keySignature: spec.keySignature,
+          keyName: spec.name,
+          timeSignature: `${homeMeter.numerator}/${homeMeter.denominator}`,
+          numerator: homeMeter.numerator,
+          denominator: homeMeter.denominator,
+          slotsPerQuarter: SLOTS_PER_QUARTER,
+          targetsPerMeasure: measureSlots,
+          targets: compileMeasureTargets(measureSlots, allEvents),
+          sectionLabel,
+          chordLabel: chord.label
+        });
+      }
+    }
+
+    const initialSpec = keySpec(measures[0]?.keyId || initialKeyId);
+    return finalizeScore(measures, {
+      section: "patterns",
+      title: `${studyTitles[studyType]} in ${initialSpec.name}`,
+      levelDef,
+      staffMode,
+      initialKeyId,
+      usedFragments: []
+    });
+  }
+
+  // ============================================================================
+  // SECTION 2: COHESIVE 32-BAR PIECES (A - A' - B - A'' SINGLE-PIECE FORM)
+  // ============================================================================
+  function companionTextureFor(primaryTexture, meter, level) {
+    const meterKey = `${meter.numerator}/${meter.denominator}`;
+    const pairs = {
+      alberti: "broken",
+      broken: meterKey === "6/8" ? "ostinato" : "alberti",
+      waltz: level >= 5 ? "romantic" : "sustained",
+      march: "chorale",
+      walking: "chorale",
+      habanera: "ostinato",
+      ostinato: "broken",
+      chorale: level >= 4 ? "walking" : "sustained",
+      arpeggio16: "broken",
+      triplets: "romantic",
+      polyphonic: "walking",
+      romantic: "broken",
+      sustained: meterKey === "3/4" ? "waltz" : "chorale"
+    };
+    return pairs[primaryTexture] || primaryTexture;
+  }
+
+  function matchingTextureForFragment(fragment, level) {
+    const meterKey = `${fragment.meter.numerator}/${fragment.meter.denominator}`;
+    if (fragment.id.includes("waltz") || fragment.id.includes("gymnopedie") || fragment.id.includes("minuet")) {
+      return meterKey === "3/4" ? "waltz" : "sustained";
+    }
+    if (fragment.id.includes("k545") || fragment.id.includes("clementi") || fragment.id.includes("sonatina")) {
+      return meterKey === "6/8" ? "broken" : "alberti";
+    }
+    if (fragment.id.includes("moonlight") || fragment.id.includes("arabesque-1")) return "triplets";
+    if (fragment.id.includes("nocturne") || fragment.id.includes("traumerei") || fragment.id.includes("intermezzo")) return "romantic";
+    if (fragment.id.includes("march") || fragment.id.includes("musette") || fragment.id.includes("entertainer") || fragment.id.includes("turca")) return "march";
+    if (fragment.id.includes("chorale") || fragment.id.includes("canon")) return "chorale";
+    if (fragment.id.includes("invention")) return "polyphonic";
+    if (fragment.id.includes("raindrop") || fragment.id.includes("prelude")) return "ostinato";
+    return level <= 3 ? "sustained" : "broken";
+  }
+
+  function generateCohesivePhraseBars(opts) {
+    const {
+      keyId,
+      meter,
+      levelNum,
+      staffMode,
+      chords,
+      texture,
+      melodicStyle,
+      rhythmA,
+      rhythmB,
+      contourTemplate,
+      startMeasureIndex,
+      totalPieceBars,
+      prevMelodyPitch,
+      prevBassMidi,
+      contourBias,
+      isCadentialPhrase,
+      sectionLabelFirstBar,
+      rng
+    } = opts;
+
+    const spec = keySpec(keyId);
+    const measureSlots = meter.numerator * (4 / meter.denominator) * SLOTS_PER_QUARTER;
+    const phraseBars = Math.min(chords.length, totalPieceBars - startMeasureIndex);
+    let melodyMin;
+    let melodyMax;
+    if (staffMode === "bass") {
+      melodyMin = levelNum === 1 ? 48 : 43;
+      melodyMax = levelNum === 1 ? 57 : 60;
+    } else {
+      melodyMin = 60;
+      melodyMax = levelNum === 1 ? 69 : levelNum === 2 ? 74 : levelNum <= 4 ? 77 : levelNum <= 6 ? 81 : 84;
+    }
+
+    const realizedChords = [];
+    let simBassMidi = prevBassMidi;
+    for (let b = 0; b < phraseBars; b += 1) {
+      const realized = realizeChord(keyId, chords[b], {
+        bassRange: levelNum >= 7 ? [36, 48] : [38, 49],
+        trebleRange: [melodyMin, melodyMax],
+        prevBassMidi: simBassMidi
+      });
+      simBassMidi = realized.bassPitch.midi;
+      realizedChords.push(realized);
+    }
+
+    const outMeasures = [];
+    const barContours = [];
+    let curMelodyPitch = prevMelodyPitch;
+    let curBias = contourBias;
+
+    for (let b = 0; b < phraseBars; b += 1) {
+      const barNumber = startMeasureIndex + b;
+      const isCadenceBar = b === phraseBars - 1;
+      const isFinalBar = barNumber === totalPieceBars - 1;
+      const chord = chords[b];
+      const realized = realizedChords[b];
+      const nextRealized = realizedChords[b + 1] || realized;
+
+      const barRhythm = isFinalBar
+        ? cadenceRhythmForMeter(meter, levelNum, rng)
+        : isCadenceBar && isCadentialPhrase
+        ? cadenceRhythmForMeter(meter, levelNum, rng)
+        : (b === 0 || b === 2 ? rhythmA : (melodicStyle === "sequence" ? rhythmA : rhythmB));
+
+      const melodyStaff = staffMode === "bass" ? "bass" : "treble";
+      const useRhPolyphony = staffMode === "grand" && levelNum >= 6 && texture !== "polyphonic" && b < 3 && rng() < 0.30;
+
+      const seqContour = contourTemplate && contourTemplate[b]
+        ? contourTemplate[b]
+        : (melodicStyle === "sequence" && (b === 1 || b === 2) ? barContours[0] : null);
+
+      const melodyResult = generateMelodyMeasure({
+        realizedChord: realized,
+        meter,
+        level: levelNum,
+        staff: melodyStaff,
+        voice: "1",
+        stemDirection: useRhPolyphony ? "up" : "",
+        minMidi: melodyMin,
+        maxMidi: melodyMax,
+        rhythmPattern: barRhythm,
+        prevPitch: curMelodyPitch,
+        contourBias: curBias,
+        isCadenceBar,
+        isFinalBar,
+        addHarmonyIntervals: staffMode === "grand" && levelNum >= 4 && !useRhPolyphony,
+        measureIndex: barNumber,
+        melodicStyle,
+        sequenceContour: seqContour,
+        rng
+      });
+
+      barContours.push(melodyResult.intervals);
+      curMelodyPitch = melodyResult.endPitch;
+      curBias = melodyResult.contourBias;
+
+      const allEvents = [...melodyResult.events];
+
+      if (useRhPolyphony) {
+        const rhMidis = melodyResult.events
+          .filter((e) => !e.rest && e.pitches?.length)
+          .map((e) => Math.min(...e.pitches.map((p) => p.midi)));
+        const minRhMidi = rhMidis.length ? Math.min(...rhMidis) : 67;
+        const maxRhMidi = rhMidis.length ? Math.max(...rhMidis) : 72;
+        const innerCandidate = realized.pool.find(
+          (p) => p.midi >= 60 && p.midi <= minRhMidi - 3 && maxRhMidi - p.midi <= 11
+        );
+        if (innerCandidate) {
+          const innerSlots = measureSlots === 48 ? [24, 24] : [measureSlots];
+          let slotCur = 0;
+          innerSlots.forEach((ds) => {
+            allEvents.push({
+              slot: slotCur,
+              rest: false,
+              pitches: [innerCandidate],
+              staff: "treble",
+              voice: "1b",
+              stemDirection: "down",
+              ...durationMetaFromSlots(ds),
+              beams: [],
+              tuplets: [],
+              ties: []
+            });
+            slotCur += ds;
+          });
+        }
+      }
+
+      if (staffMode === "grand") {
+        allEvents.push(...generateAccompanimentMeasure({
+          realizedChord: realized,
+          nextBassMidi: nextRealized.bassPitch.midi,
+          meter,
+          level: levelNum,
+          texture,
+          isFinalBar,
+          measureIndex: barNumber,
+          rng
+        }));
+      }
+
+      outMeasures.push({
+        measureIndex: barNumber,
+        keyId,
+        keySignature: spec.keySignature,
+        keyName: spec.name,
+        timeSignature: `${meter.numerator}/${meter.denominator}`,
+        numerator: meter.numerator,
+        denominator: meter.denominator,
+        slotsPerQuarter: SLOTS_PER_QUARTER,
+        targetsPerMeasure: measureSlots,
+        targets: compileMeasureTargets(measureSlots, allEvents),
+        sectionLabel: b === 0 ? (sectionLabelFirstBar || "") : "",
+        chordLabel: chord.label
+      });
+    }
+
+    return {
+      measures: outMeasures,
+      barContours,
+      endMelodyPitch: curMelodyPitch,
+      endBassMidi: simBassMidi,
+      contourBias: curBias
+    };
+  }
+
+  function generatePieceScore(options = {}) {
+    const levelNum = clamp(Number(options.level) || 1, 1, DIFFICULTY_LEVELS.length);
+    const levelDef = DIFFICULTY_LEVELS[levelNum - 1];
+    const measureCount = [8, 16, 32].includes(Number(options.measureCount)) ? Number(options.measureCount) : 32;
+    const sourceMode = ["mixed", "procedural", "repertoire"].includes(options.sourceMode) ? options.sourceMode : "mixed";
+    const rng = createRng(options.seed);
+
+    let homeKeyId = (options.keyId && options.keyId !== "auto" && KEY_SPECS[options.keyId])
+      ? options.keyId
+      : pick(levelDef.keys, rng);
+    const staffMode = levelDef.hands === 1
+      ? (options.handMode === "bass" ? "bass" : "treble")
+      : "grand";
+
+    // Decide once for the ENTIRE 32-bar piece whether it is built around a classical repertoire theme
+    // or a unified original composition in A - A' - B - A'' form!
+    const wantClassical = sourceMode === "repertoire" || (sourceMode === "mixed" && rng() < 0.42);
+    let chosenFragment = null;
+
+    if (wantClassical) {
+      const spec = keySpec(homeKeyId);
+      let candidates = CLASSICAL_FRAGMENTS.filter((f) => (
+        levelNum >= f.minLevel && levelNum <= f.maxLevel && f.hands === levelDef.hands && f.mode === spec.mode
+      ));
+      if (!candidates.length && (!options.keyId || options.keyId === "auto")) {
+        candidates = CLASSICAL_FRAGMENTS.filter((f) => (
+          levelNum >= f.minLevel && levelNum <= f.maxLevel && f.hands === levelDef.hands
+        ));
+      }
+      if (candidates.length) {
+        chosenFragment = pick(candidates, rng);
+        if (keySpec(homeKeyId).mode !== chosenFragment.mode) {
+          const matchingKeys = levelDef.keys.filter((k) => keySpec(k).mode === chosenFragment.mode);
+          homeKeyId = matchingKeys.length ? pick(matchingKeys, rng) : (chosenFragment.mode === "minor" ? "Am" : "C");
+        }
+      }
+    }
+
+    const homeMeter = chosenFragment ? chosenFragment.meter : pick(levelDef.meters, rng);
+    const primaryTexture = chosenFragment
+      ? matchingTextureForFragment(chosenFragment, levelNum)
+      : chooseAccompanimentTexture(levelNum, homeMeter, rng);
+    const bTexture = companionTextureFor(primaryTexture, homeMeter, levelNum);
+    const primaryStyle = chooseMelodicStyle(levelNum, homeMeter, rng);
+    const bStyle = chooseMelodicStyle(levelNum, homeMeter, rng, primaryStyle);
+
+    // Unified thematic rhythmic motifs for Section A (shared across A, A', and A'' recapitulation!)
+    const motifA1 = pickRhythmPattern(homeMeter, levelNum, rng);
+    let motifA2 = pickRhythmPattern(homeMeter, levelNum, rng);
+    if (JSON.stringify(motifA2) === JSON.stringify(motifA1)) {
+      motifA2 = pickRhythmPattern(homeMeter, levelNum, rng);
+    }
+    const motifB1 = pickRhythmPattern(homeMeter, levelNum, rng);
+    const motifB2 = pickRhythmPattern(homeMeter, levelNum, rng);
+
+    // Choose B-section key (modulates on Level 6+, stays in home key on Levels 1-5)
+    let bKeyId = homeKeyId;
+    if (levelNum >= 6 && measureCount >= 16) {
+      const modTargets = modulationTargetsForKey(homeKeyId, levelNum);
+      bKeyId = pick(modTargets, rng) || homeKeyId;
+    }
+
+    // Choose consistent harmonic progressions for A1, A2, B1, B2
+    const homeSpec = keySpec(homeKeyId);
+    const progA1 = choosePhraseChords(homeKeyId, levelNum, false, rng);
+    const progA2 = choosePhraseChords(homeKeyId, levelNum, true, rng, progA1.signature);
+    const progB1 = choosePhraseChords(bKeyId, levelNum, false, rng, progA1.signature);
+    const progB2 = choosePhraseChords(bKeyId, levelNum, false, rng, progB1.signature);
+    // Ensure B2 ends on Dominant (Half Cadence) to pull cleanly back into Section A''!
+    progB2.chords[3] = {
+      label: levelNum >= 5 ? "V7" : "V",
+      degree: 4,
+      intervals: levelNum >= 5 ? [0, 2, 4, 6] : [0, 2, 4],
+      alters: {},
+      inversion: 0
+    };
+
+    const measures = [];
+    let prevMelodyPitch = null;
+    let prevBassMidi = 46;
+    let contourBias = rng() < 0.5 ? 1 : -1;
+    let savedThemeAContour = null;
+
+    const appendClassicalTheme = (keyForTheme, labelOverride) => {
+      const fragBars = realizeClassicalFragment(chosenFragment, keyForTheme, staffMode, measures.length);
+      if (labelOverride !== undefined && fragBars.length) {
+        fragBars[0].sectionLabel = labelOverride;
+      }
+      measures.push(...fragBars);
+      prevMelodyPitch = null;
+      return fragBars.length;
+    };
+
+    const appendProceduralPhrase = (pOpts) => {
+      const res = generateCohesivePhraseBars({
+        ...pOpts,
+        levelNum,
+        staffMode,
+        startMeasureIndex: measures.length,
+        totalPieceBars: measureCount,
+        prevMelodyPitch,
+        prevBassMidi,
+        contourBias,
+        rng
+      });
+      measures.push(...res.measures);
+      prevMelodyPitch = res.endMelodyPitch;
+      prevBassMidi = res.endBassMidi;
+      contourBias = res.contourBias;
+      return res;
+    };
+
+    // Build unified A (0..7) -> A' (8..15) -> B (16..23) -> A'' (24..31)
+    const pieceHeaderLabel = chosenFragment
+      ? `${chosenFragment.title} — ${chosenFragment.composer}`
+      : "";
+
+    // --- SECTION A (bars 1-8) ---
+    if (chosenFragment) {
+      const used = appendClassicalTheme(homeKeyId, pieceHeaderLabel);
+      if (used < 8 && measures.length < measureCount) {
+        appendProceduralPhrase({
+          keyId: homeKeyId,
+          meter: homeMeter,
+          chords: progA2.chords,
+          texture: primaryTexture,
+          melodicStyle: primaryStyle,
+          rhythmA: motifA1,
+          rhythmB: motifA2,
+          contourTemplate: null,
+          isCadentialPhrase: true,
+          sectionLabelFirstBar: ""
+        });
+      }
+    } else {
+      const resA1 = appendProceduralPhrase({
+        keyId: homeKeyId,
+        meter: homeMeter,
+        chords: progA1.chords,
+        texture: primaryTexture,
+        melodicStyle: primaryStyle,
+        rhythmA: motifA1,
+        rhythmB: motifA2,
+        contourTemplate: null,
+        isCadentialPhrase: false,
+        sectionLabelFirstBar: ""
+      });
+      savedThemeAContour = resA1.barContours;
+      if (measures.length < measureCount) {
+        appendProceduralPhrase({
+          keyId: homeKeyId,
+          meter: homeMeter,
+          chords: progA2.chords,
+          texture: primaryTexture,
+          melodicStyle: primaryStyle,
+          rhythmA: motifA1,
+          rhythmB: motifA2,
+          contourTemplate: savedThemeAContour,
+          isCadentialPhrase: true,
+          sectionLabelFirstBar: ""
+        });
+      }
+    }
+
+    // --- SECTION A' (bars 9-16) — Thematic restatement & development in home key ---
+    if (measures.length < measureCount) {
+      const isLast8 = (measureCount - measures.length) <= 8;
+      if (isLast8) {
+        // For 16-bar pieces, make bars 9-16 a contrasting B + return or developed A' ending on tonic
+        if (bKeyId !== homeKeyId && levelNum >= 6) {
+          appendProceduralPhrase({
+            keyId: bKeyId,
+            meter: homeMeter,
+            chords: progB2.chords,
+            texture: bTexture,
+            melodicStyle: bStyle,
+            rhythmA: motifB1,
+            rhythmB: motifB2,
+            contourTemplate: null,
+            isCadentialPhrase: false,
+            sectionLabelFirstBar: `B · Modulation → ${keySpec(bKeyId).name}`
+          });
+          if (measures.length < measureCount) {
+            if (chosenFragment && chosenFragment.bars.length <= (measureCount - measures.length)) {
+              appendClassicalTheme(homeKeyId, `A' · Return → ${homeSpec.name}`);
+            } else {
+              appendProceduralPhrase({
+                keyId: homeKeyId,
+                meter: homeMeter,
+                chords: progA2.chords,
+                texture: primaryTexture,
+                melodicStyle: primaryStyle,
+                rhythmA: motifA1,
+                rhythmB: motifA2,
+                contourTemplate: savedThemeAContour,
+                isCadentialPhrase: true,
+                sectionLabelFirstBar: `A' · Return → ${homeSpec.name}`
+              });
+            }
+          }
+        } else {
+          appendProceduralPhrase({
+            keyId: homeKeyId,
+            meter: homeMeter,
+            chords: progB1.chords,
+            texture: bTexture,
+            melodicStyle: bStyle,
+            rhythmA: motifB1,
+            rhythmB: motifB2,
+            contourTemplate: null,
+            isCadentialPhrase: false,
+            sectionLabelFirstBar: "B"
+          });
+          if (measures.length < measureCount) {
+            if (chosenFragment && chosenFragment.bars.length <= (measureCount - measures.length)) {
+              appendClassicalTheme(homeKeyId, "A'");
+            } else {
+              appendProceduralPhrase({
+                keyId: homeKeyId,
+                meter: homeMeter,
+                chords: progA2.chords,
+                texture: primaryTexture,
+                melodicStyle: primaryStyle,
+                rhythmA: motifA1,
+                rhythmB: motifA2,
+                contourTemplate: savedThemeAContour,
+                isCadentialPhrase: true,
+                sectionLabelFirstBar: "A'"
+              });
+            }
+          }
+        }
+      } else {
+        // Full 32-bar form: bars 9-16 = A' (thematic restatement + expansion in the SAME piece!)
+        const aPrimeProg = choosePhraseChords(homeKeyId, levelNum, true, rng, progA2.signature);
+        if (chosenFragment && chosenFragment.bars.length === 4) {
+          appendClassicalTheme(homeKeyId, "A'");
+          if (measures.length < measureCount) {
+            appendProceduralPhrase({
+              keyId: homeKeyId,
+              meter: homeMeter,
+              chords: aPrimeProg.chords,
+              texture: primaryTexture,
+              melodicStyle: primaryStyle,
+              rhythmA: motifA1,
+              rhythmB: motifA2,
+              contourTemplate: null,
+              isCadentialPhrase: true,
+              sectionLabelFirstBar: ""
+            });
+          }
+        } else {
+          appendProceduralPhrase({
+            keyId: homeKeyId,
+            meter: homeMeter,
+            chords: progA1.chords,
+            texture: primaryTexture,
+            melodicStyle: primaryStyle,
+            rhythmA: motifA1,
+            rhythmB: motifA2,
+            contourTemplate: savedThemeAContour,
+            isCadentialPhrase: false,
+            sectionLabelFirstBar: "A'"
+          });
+          if (measures.length < measureCount) {
+            appendProceduralPhrase({
+              keyId: homeKeyId,
+              meter: homeMeter,
+              chords: aPrimeProg.chords,
+              texture: primaryTexture,
+              melodicStyle: primaryStyle,
+              rhythmA: motifA2,
+              rhythmB: motifA1,
+              contourTemplate: null,
+              isCadentialPhrase: true,
+              sectionLabelFirstBar: ""
+            });
+          }
+        }
+      }
+    }
+
+    // --- SECTION B (bars 17-24) — Contrasting middle section in SAME piece ---
+    if (measures.length < measureCount) {
+      let bMeter = homeMeter;
+      let bMeterChanged = false;
+      if (levelNum >= 7 && levelDef.meters.length > 1 && rng() < 0.35) {
+        const altMeters = levelDef.meters.filter(
+          (m) => m.numerator !== homeMeter.numerator || m.denominator !== homeMeter.denominator
+        );
+        if (altMeters.length) {
+          bMeter = pick(altMeters, rng);
+          bMeterChanged = true;
+        }
+      }
+      const bRhythm1 = bMeterChanged ? pickRhythmPattern(bMeter, levelNum, rng) : motifB1;
+      const bRhythm2 = bMeterChanged ? pickRhythmPattern(bMeter, levelNum, rng) : motifB2;
+      const bLabelParts = ["B"];
+      if (bKeyId !== homeKeyId) bLabelParts.push(`Modulation → ${keySpec(bKeyId).name}`);
+      if (bMeterChanged) bLabelParts.push(`${bMeter.numerator}/${bMeter.denominator}`);
+
+      appendProceduralPhrase({
+        keyId: bKeyId,
+        meter: bMeter,
+        chords: progB1.chords,
+        texture: bTexture,
+        melodicStyle: bStyle,
+        rhythmA: bRhythm1,
+        rhythmB: bRhythm2,
+        contourTemplate: null,
+        isCadentialPhrase: false,
+        sectionLabelFirstBar: bLabelParts.join(" · ")
+      });
+      if (measures.length < measureCount) {
+        appendProceduralPhrase({
+          keyId: bKeyId,
+          meter: bMeter,
+          chords: progB2.chords,
+          texture: bTexture,
+          melodicStyle: bStyle,
+          rhythmA: bRhythm1,
+          rhythmB: bRhythm2,
+          contourTemplate: null,
+          isCadentialPhrase: true,
+          sectionLabelFirstBar: ""
+        });
+      }
+    }
+
+    // --- SECTION A'' (bars 25-32) — Recapitulation & Final Cadence in Home Key ---
+    if (measures.length < measureCount) {
+      const recapLabel = bKeyId !== homeKeyId ? `A'' · Return → ${homeSpec.name}` : "A''";
+      if (chosenFragment) {
+        const used = appendClassicalTheme(homeKeyId, recapLabel);
+        if (used < 8 && measures.length < measureCount) {
+          appendProceduralPhrase({
+            keyId: homeKeyId,
+            meter: homeMeter,
+            chords: progA2.chords,
+            texture: primaryTexture,
+            melodicStyle: primaryStyle,
+            rhythmA: motifA1,
+            rhythmB: motifA2,
+            contourTemplate: null,
+            isCadentialPhrase: true,
+            sectionLabelFirstBar: ""
+          });
+        }
+      } else {
+        appendProceduralPhrase({
+          keyId: homeKeyId,
+          meter: homeMeter,
+          chords: progA1.chords,
+          texture: primaryTexture,
+          melodicStyle: primaryStyle,
+          rhythmA: motifA1,
+          rhythmB: motifA2,
+          contourTemplate: savedThemeAContour,
+          isCadentialPhrase: false,
+          sectionLabelFirstBar: recapLabel
+        });
+        if (measures.length < measureCount) {
+          appendProceduralPhrase({
+            keyId: homeKeyId,
+            meter: homeMeter,
+            chords: progA2.chords,
+            texture: primaryTexture,
+            melodicStyle: primaryStyle,
+            rhythmA: motifA1,
+            rhythmB: motifA2,
+            contourTemplate: savedThemeAContour,
+            isCadentialPhrase: true,
+            sectionLabelFirstBar: ""
+          });
+        }
+      }
+    }
+
+    const title = chosenFragment
+      ? `${chosenFragment.title} — ${chosenFragment.composer} (${homeSpec.name})`
+      : compositionCharacterTitle(
+        primaryTexture,
+        primaryStyle,
+        homeMeter,
+        homeSpec.name,
+        levelDef,
+        staffMode
+      );
+
+    return finalizeScore(measures, {
+      section: "pieces",
+      title,
+      levelDef,
+      staffMode,
+      initialKeyId: homeKeyId,
+      usedFragments: chosenFragment ? [`${chosenFragment.title} (${chosenFragment.composer})`] : []
+    });
+  }
+
+  function levelsForSection(section) {
+    return section === "patterns" ? PATTERN_LEVELS : DIFFICULTY_LEVELS;
+  }
+
+  /**
+   * Main score generator dispatcher:
+   *   section: "pieces" (default) | "patterns" (Scale & Chord Patterns)
+   */
+  function generateSightreadingScore(options = {}) {
+    const section = options.section === "patterns" ? "patterns" : "pieces";
+    if (section === "patterns") {
+      return generateScaleChordPatternScore(options);
+    }
+    return generatePieceScore(options);
   }
 
   // ============================================================================
@@ -3443,6 +4271,8 @@
 
   return {
     DIFFICULTY_LEVELS,
+    PATTERN_LEVELS,
+    levelsForSection,
     KEY_SPECS,
     CLASSICAL_FRAGMENTS,
     SLOTS_PER_QUARTER,

@@ -27,8 +27,11 @@
     profileHighestGrade: document.getElementById("profileHighestGrade"),
     resetProgress: document.getElementById("resetProgress"),
 
+    sectionTabs: document.getElementById("sectionTabs"),
+    levelsTitle: document.getElementById("levelsTitle"),
+    levelsSubtitle: document.getElementById("levelsSubtitle"),
+
     optMeasures: document.getElementById("optMeasures"),
-    optSource: document.getElementById("optSource"),
     optKey: document.getElementById("optKey"),
     optHand: document.getElementById("optHand"),
     optShowLabels: document.getElementById("optShowLabels"),
@@ -38,6 +41,7 @@
 
     levelGrid: document.getElementById("levelGrid"),
     scoreChartSection: document.getElementById("scoreChartSection"),
+    chartSectionFilter: document.getElementById("chartSectionFilter"),
     chartKeyFilter: document.getElementById("chartKeyFilter"),
     chartLevelFilter: document.getElementById("chartLevelFilter"),
     chartMetricToggle: document.getElementById("chartMetricToggle"),
@@ -191,8 +195,8 @@
   function defaultSettings() {
     return {
       settingsVersion: 2,
+      section: "pieces",
       measureCount: 32,
-      sourceMode: "mixed",
       keyId: "auto",
       handMode: "treble",
       showLabels: true,
@@ -310,6 +314,7 @@
     focusMode: false,
 
     // Analytics view state
+    chartSectionFilter: "all",
     chartKeyFilter: "all",
     chartLevelFilter: "all",
     chartMetric: "totalScore",
@@ -374,9 +379,47 @@
     }
   }
 
+  function activeSection() {
+    return state.settings.section === "patterns" ? "patterns" : "pieces";
+  }
+
+  function sectionDisplayName(section) {
+    return section === "patterns" ? "Patterns" : "Pieces";
+  }
+
+  function levelStatsKey(section, level) {
+    return `${section === "patterns" ? "patterns" : "pieces"}:${level}`;
+  }
+
+  function getLevelStats(section, level) {
+    const levels = state.profile.levels || {};
+    const scoped = levels[levelStatsKey(section, level)];
+    if (scoped) return scoped;
+    // Backwards-compatible read of legacy unscoped level keys for the "pieces" section
+    if (section !== "patterns" && levels[String(level)]) return levels[String(level)];
+    return null;
+  }
+
   function syncSettingsUI() {
+    const sec = activeSection();
+    if (els.sectionTabs) {
+      els.sectionTabs.querySelectorAll(".section-tab").forEach((btn) => {
+        const isCurrent = btn.getAttribute("data-section") === sec;
+        btn.classList.toggle("active", isCurrent);
+        btn.setAttribute("aria-selected", String(isCurrent));
+      });
+    }
+    if (els.levelsTitle) {
+      els.levelsTitle.textContent = sec === "patterns"
+        ? "Scale & Chord Patterns — Choose a difficulty level"
+        : "Pieces — Choose a difficulty level";
+    }
+    if (els.levelsSubtitle) {
+      els.levelsSubtitle.textContent = sec === "patterns"
+        ? "Click any level to generate a 32-bar scale, arpeggio, or cadence study"
+        : "Click any level to generate a cohesive 32-bar piece";
+    }
     els.optMeasures.value = String(state.settings.measureCount);
-    els.optSource.value = state.settings.sourceMode;
     els.optKey.value = state.settings.keyId;
     els.optHand.value = state.settings.handMode;
     els.optShowLabels.checked = Boolean(state.settings.showLabels);
@@ -411,10 +454,12 @@
 
   function renderLevelGrid() {
     els.levelGrid.innerHTML = "";
+    const sec = activeSection();
+    const levels = Engine.levelsForSection ? Engine.levelsForSection(sec) : Engine.DIFFICULTY_LEVELS;
     const rec = state.profile.recommendedLevel || 1;
 
-    Engine.DIFFICULTY_LEVELS.forEach((lvl) => {
-      const stats = state.profile.levels[String(lvl.level)];
+    levels.forEach((lvl) => {
+      const stats = getLevelStats(sec, lvl.level);
       const card = document.createElement("button");
       card.type = "button";
       card.className = `level-card${lvl.level === rec ? " recommended" : ""}`;
@@ -443,7 +488,7 @@
           `}
         </div>
       `;
-      card.addEventListener("click", () => startNewPiece(lvl.level));
+      card.addEventListener("click", () => startNewPiece(lvl.level, sec));
       els.levelGrid.append(card);
     });
   }
@@ -478,12 +523,14 @@
       .reverse()
       .map((item, idx) => ({
         ...item,
+        section: item.section === "patterns" ? "patterns" : "pieces",
         attemptNum: idx + 1,
         keyId: item.keyId || inferKeyIdFromTitle(item.title) || "",
         keyName: item.keyName || (item.keyId && Engine.KEY_SPECS[item.keyId]?.name) || "—"
       }));
 
     const filtered = allChronological.filter((item) => {
+      if (state.chartSectionFilter !== "all" && item.section !== state.chartSectionFilter) return false;
       if (state.chartKeyFilter !== "all" && item.keyId !== state.chartKeyFilter) return false;
       if (state.chartLevelFilter !== "all" && String(item.level) !== state.chartLevelFilter) return false;
       return true;
@@ -528,7 +575,7 @@
     `;
 
     const describePoint = (d) => (
-      `Attempt #${d.attemptNum} · Lv.${d.level} · ${d.keyName} · ${d.totalScore.toLocaleString()} pts (${d.grade}) · ${d.noteAccuracyPct}% · ${d.bpm} BPM${d.completedAt ? ` · ${formatShortDate(d.completedAt)}` : ""}`
+      `Attempt #${d.attemptNum} · ${sectionDisplayName(d.section)} · Lv.${d.level} · ${d.keyName} · ${d.totalScore.toLocaleString()} pts (${d.grade}) · ${d.noteAccuracyPct}% · ${d.bpm} BPM${d.completedAt ? ` · ${formatShortDate(d.completedAt)}` : ""}`
     );
     els.chartReadout.textContent = describePoint(filtered[filtered.length - 1]);
 
@@ -746,9 +793,11 @@
     els.historyBody.innerHTML = visible.map((item, idx) => {
       const attemptNum = total - idx;
       const keyLabel = item.keyName || (item.keyId && Engine.KEY_SPECS[item.keyId]?.name) || "—";
+      const secLabel = sectionDisplayName(item.section);
       return `
         <tr>
           <td style="color:var(--muted)">#${attemptNum}</td>
+          <td><span class="tag">${secLabel}</span></td>
           <td><strong>Lv. ${item.level}</strong></td>
           <td>${keyLabel}</td>
           <td>${item.title}</td>
@@ -841,11 +890,12 @@
     updateHud();
   }
 
-  function startNewPiece(level) {
+  function startNewPiece(level, sectionOverride) {
+    const sec = sectionOverride || activeSection();
     const score = Engine.generateSightreadingScore({
+      section: sec,
       level,
       measureCount: state.settings.measureCount,
-      sourceMode: state.settings.sourceMode,
       keyId: state.settings.keyId,
       handMode: state.settings.handMode
     });
@@ -1036,9 +1086,10 @@
       currentRating: state.profile.rating
     });
 
-    // Persist into profile
-    const lvlKey = String(score.level);
-    const prevLvl = state.profile.levels[lvlKey] || {
+    // Persist into profile (scoped per section + level)
+    const runSection = score.section === "patterns" ? "patterns" : "pieces";
+    const lvlKey = levelStatsKey(runSection, score.level);
+    const prevLvl = getLevelStats(runSection, score.level) || {
       plays: 0,
       bestScore: 0,
       bestGrade: "D",
@@ -1104,6 +1155,7 @@
     }
 
     state.profile.history.unshift({
+      section: runSection,
       level: score.level,
       keyId: startKeyId,
       keyName: startKeyName,
@@ -1123,14 +1175,16 @@
     saveProfile(state.profile);
 
     updateHud();
-    showResultsModal(summary, isNewBest, isNewKeyBest, startKeyName);
+    showResultsModal(summary, isNewBest, isNewKeyBest, startKeyName, runSection, score.levelDef?.name);
   }
 
-  function showResultsModal(summary, isNewBest, isNewKeyBest, startKeyName) {
+  function showResultsModal(summary, isNewBest, isNewKeyBest, startKeyName, runSection, customLevelName) {
+    const secLabel = sectionDisplayName(runSection);
+    const levelName = customLevelName || summary.levelName;
     els.resGrade.textContent = summary.grade;
     els.resGrade.className = `big-grade grade-${summary.grade}`;
     els.resultsTitle.textContent = `${summary.gradeLabel}! ${starsText(summary.stars)}`;
-    els.resSubtitle.textContent = `Level ${summary.level} — ${summary.levelName} · ${startKeyName} · Rank: ${summary.newRank}`;
+    els.resSubtitle.textContent = `${secLabel} · Level ${summary.level} — ${levelName} · ${startKeyName} · Rank: ${summary.newRank}`;
     els.resScore.textContent = summary.totalScore.toLocaleString();
     els.resNewBest.hidden = !isNewBest;
     if (els.resKeyBest) {
@@ -1155,10 +1209,11 @@
       <span>Flow Bonus: <strong>+${summary.flowBonus.toLocaleString()}</strong></span>
     `;
 
-    const hasNextLevel = summary.level < Engine.DIFFICULTY_LEVELS.length;
+    const levelsList = Engine.levelsForSection ? Engine.levelsForSection(runSection) : Engine.DIFFICULTY_LEVELS;
+    const hasNextLevel = summary.level < levelsList.length;
     els.resLevelUp.hidden = !hasNextLevel;
     if (hasNextLevel) {
-      els.resLevelUp.textContent = `Level ${summary.level + 1}: ${Engine.DIFFICULTY_LEVELS[summary.level].name} →`;
+      els.resLevelUp.textContent = `Level ${summary.level + 1}: ${levelsList[summary.level].name} →`;
       els.resLevelUp.className = summary.recommendLevelUp ? "btn" : "btn secondary";
       els.resNextPiece.className = summary.recommendLevelUp ? "btn secondary" : "btn";
     } else {
@@ -1559,7 +1614,6 @@
 
   const onSettingChange = () => {
     state.settings.measureCount = Number(els.optMeasures.value) || 32;
-    state.settings.sourceMode = els.optSource.value;
     state.settings.keyId = els.optKey.value;
     state.settings.handMode = els.optHand.value;
     state.settings.showLabels = els.optShowLabels.checked;
@@ -1570,9 +1624,19 @@
     syncSettingsUI();
   };
 
+  if (els.sectionTabs) {
+    els.sectionTabs.addEventListener("click", (event) => {
+      const btn = event.target.closest(".section-tab[data-section]");
+      if (!btn) return;
+      state.settings.section = btn.getAttribute("data-section") === "patterns" ? "patterns" : "pieces";
+      saveSettings(state.settings);
+      syncSettingsUI();
+      renderLevelGrid();
+    });
+  }
+
   [
     els.optMeasures,
-    els.optSource,
     els.optKey,
     els.optHand,
     els.optShowLabels,
@@ -1584,9 +1648,11 @@
   els.resetProgress.addEventListener("click", () => {
     if (!window.confirm("Reset all sight-reading scores, per-key stats, rating, and history?")) return;
     state.profile = defaultProfile();
+    state.chartSectionFilter = "all";
     state.chartKeyFilter = "all";
     state.chartLevelFilter = "all";
     state.showAllHistory = false;
+    if (els.chartSectionFilter) els.chartSectionFilter.value = "all";
     if (els.chartKeyFilter) els.chartKeyFilter.value = "all";
     if (els.chartLevelFilter) els.chartLevelFilter.value = "all";
     saveProfile(state.profile);
@@ -1596,6 +1662,13 @@
     renderKeyStats();
     renderHistory();
   });
+
+  if (els.chartSectionFilter) {
+    els.chartSectionFilter.addEventListener("change", () => {
+      state.chartSectionFilter = els.chartSectionFilter.value || "all";
+      renderScoreChart();
+    });
+  }
 
   if (els.chartKeyFilter) {
     els.chartKeyFilter.addEventListener("change", () => {
@@ -1645,7 +1718,7 @@
 
   els.backToLobby.addEventListener("click", showLobby);
   els.newPieceBtn.addEventListener("click", () => {
-    if (state.activeScore) startNewPiece(state.activeScore.level);
+    if (state.activeScore) startNewPiece(state.activeScore.level, state.activeScore.section);
   });
   els.retryPieceBtn.addEventListener("click", retryCurrentPiece);
   els.demoModeBtn.addEventListener("click", toggleDemoMode);
@@ -1662,12 +1735,15 @@
   });
 
   els.resNextPiece.addEventListener("click", () => {
-    if (state.activeScore) startNewPiece(state.activeScore.level);
+    if (state.activeScore) startNewPiece(state.activeScore.level, state.activeScore.section);
   });
   els.resLevelUp.addEventListener("click", () => {
     if (state.activeScore) {
-      const nextLvl = Math.min(Engine.DIFFICULTY_LEVELS.length, state.activeScore.level + 1);
-      startNewPiece(nextLvl);
+      const levelsList = Engine.levelsForSection
+        ? Engine.levelsForSection(state.activeScore.section)
+        : Engine.DIFFICULTY_LEVELS;
+      const nextLvl = Math.min(levelsList.length, state.activeScore.level + 1);
+      startNewPiece(nextLvl, state.activeScore.section);
     }
   });
   els.resRetry.addEventListener("click", retryCurrentPiece);

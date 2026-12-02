@@ -264,6 +264,77 @@
         user-select: none;
       }
 
+      /* 2-Section Mode Switcher (Pieces vs Scale & Chord Patterns) */
+      .section-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.65rem;
+        margin-bottom: 1.25rem;
+      }
+
+      .section-tab {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        padding: 0.95rem 1.1rem;
+        background: var(--surface);
+        border: 2px solid var(--border);
+        text-align: left;
+        cursor: pointer;
+        transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+      }
+
+      .section-tab:hover {
+        border-color: var(--accent);
+      }
+
+      .section-tab.active {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+        box-shadow: 0 6px 18px rgba(15, 118, 110, 0.08);
+      }
+
+      .section-tab-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: var(--ink);
+      }
+
+      .section-tab.active .section-tab-title {
+        color: var(--accent);
+      }
+
+      .section-tab-badge {
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        background: #e2e8f0;
+        color: #334155;
+        padding: 0.14rem 0.45rem;
+      }
+
+      .section-tab.active .section-tab-badge {
+        background: var(--accent);
+        color: #fff;
+      }
+
+      .section-tab-desc {
+        font-size: 0.83rem;
+        color: var(--muted);
+        line-height: 1.35;
+      }
+
+      @media (max-width: 640px) {
+        .section-tabs {
+          grid-template-columns: 1fr;
+        }
+      }
+
       /* Level Grid */
       .section-heading {
         display: flex;
@@ -951,6 +1022,23 @@
           <button class="btn ghost" id="resetProgress" type="button" title="Reset sight-reading stats">Reset stats</button>
         </div>
 
+        <div class="section-tabs" id="sectionTabs" role="tablist" aria-label="Sight-reading section">
+          <button class="section-tab active" type="button" role="tab" aria-selected="true" data-section="pieces">
+            <span class="section-tab-title">
+              <span>Pieces</span>
+              <span class="section-tab-badge">8 Levels</span>
+            </span>
+            <span class="section-tab-desc">Cohesive 32-bar musical pieces in A–A'–B–A'' form (original compositions &amp; classical repertoire).</span>
+          </button>
+          <button class="section-tab" type="button" role="tab" aria-selected="false" data-section="patterns">
+            <span class="section-tab-title">
+              <span>Scale &amp; Chord Patterns</span>
+              <span class="section-tab-badge">8 Levels</span>
+            </span>
+            <span class="section-tab-desc">Structured technical sight-reading studies: scales, inversions, arpeggios, contrary motion &amp; cadences.</span>
+          </button>
+        </div>
+
         <div class="settings-bar" aria-label="Generation options">
           <div class="field">
             <label for="optMeasures">Length</label>
@@ -958,14 +1046,6 @@
               <option value="8">8 bars (1 page)</option>
               <option value="16">16 bars (2 pages)</option>
               <option value="32" selected>32 bars (4 pages)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="optSource">Music Source</label>
-            <select id="optSource">
-              <option value="mixed" selected>Mixed (Musical + Classical)</option>
-              <option value="procedural">Musical Generator</option>
-              <option value="repertoire">Classical Fragments</option>
             </select>
           </div>
           <div class="field">
@@ -984,7 +1064,7 @@
           <div class="checkbox-group">
             <label class="checkbox-label">
               <input id="optShowLabels" type="checkbox" checked>
-              Show phrase &amp; key cues
+              Show section &amp; key cues
             </label>
             <label class="checkbox-label">
               <input id="optShowChords" type="checkbox">
@@ -1002,8 +1082,8 @@
         </div>
 
         <div class="section-heading">
-          <h2 id="levelsTitle">Choose a difficulty level</h2>
-          <span>Click any level to generate a fresh musical sight-reading score</span>
+          <h2 id="levelsTitle">Pieces — Choose a difficulty level</h2>
+          <span id="levelsSubtitle">Click any level to generate a cohesive 32-bar piece</span>
         </div>
 
         <div class="level-grid" id="levelGrid"></div>
@@ -1013,6 +1093,11 @@
           <div class="analytics-header">
             <h2>Score history</h2>
             <div class="analytics-controls">
+              <select id="chartSectionFilter" aria-label="Filter graph by section">
+                <option value="all">All sections</option>
+                <option value="pieces">Pieces</option>
+                <option value="patterns">Scale &amp; Chord Patterns</option>
+              </select>
               <select id="chartKeyFilter" aria-label="Filter graph by starting key">
                 <option value="all">All starting keys</option>
               </select>
@@ -1064,6 +1149,7 @@
               <thead>
                 <tr>
                   <th>#</th>
+                  <th>Section</th>
                   <th>Level</th>
                   <th>Key</th>
                   <th>Piece</th>
