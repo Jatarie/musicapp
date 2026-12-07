@@ -182,30 +182,30 @@
   const PATTERN_LEVELS = [
     {
       level: 1,
-      name: "5-Finger Scales & Triads",
-      subtitle: "Single hand, C major stepwise patterns & tonic/dominant broken triads",
+      name: "Grand-Staff Triad Inversions",
+      subtitle: "1 hand at a time: root, 1st & 2nd inversion triads across treble & bass staves",
       hands: 1,
-      defaultStaffMode: "treble",
+      defaultStaffMode: "grand",
       keys: ["C"],
       meters: [{ numerator: 4, denominator: 4 }],
-      targetBpm: 74,
+      targetBpm: 72,
       scoreMultiplier: 1.0,
-      tags: ["1 Hand", "5-Finger Scales", "Broken Triads", "Quarters & Halves"]
+      tags: ["1 Hand", "Grand Staff", "Triads & Inversions", "Root / 1st / 2nd"]
     },
     {
       level: 2,
-      name: "Octave Scales & Broken Chords",
-      subtitle: "Single hand (RH or LH), 1-octave scales & triad inversions in 3/4 & 4/4",
-      hands: 1,
-      defaultStaffMode: "treble",
+      name: "Triad Inversions & Scales",
+      subtitle: "2 hands: triads & triad inversions in one hand with flowing scales in the other",
+      hands: 2,
+      defaultStaffMode: "grand",
       keys: ["C", "G", "F", "Am"],
       meters: [
         { numerator: 4, denominator: 4 },
         { numerator: 3, denominator: 4 }
       ],
-      targetBpm: 80,
+      targetBpm: 78,
       scoreMultiplier: 1.25,
-      tags: ["1 Hand", "Octave Scales", "Triad Inversions", "Eighth Runs"]
+      tags: ["2 Hands", "Triad Inversions", "Scale Counter-Voice", "Hand Swaps"]
     },
     {
       level: 3,
@@ -3254,6 +3254,44 @@
     return events;
   }
 
+  function closeTriadInversionsInRange(chordPool) {
+    const triads = [];
+    for (let i = 0; i + 2 < chordPool.length; i += 1) {
+      const t = [chordPool[i], chordPool[i + 1], chordPool[i + 2]];
+      if (t[2].midi - t[0].midi <= 11) triads.push(t);
+    }
+    return triads;
+  }
+
+  function pickTriadInversionRun(triads, count, startIdx, ascending) {
+    if (!triads.length) return [];
+    const out = [];
+    let idx = clamp(startIdx, 0, triads.length - 1);
+    let dir = ascending ? 1 : -1;
+    for (let i = 0; i < count; i += 1) {
+      out.push(triads[idx]);
+      if (triads.length > 1) {
+        if (idx + dir >= triads.length || idx + dir < 0) dir = -dir;
+        idx = clamp(idx + dir, 0, triads.length - 1);
+      }
+    }
+    return out;
+  }
+
+  function makeRestEvent(slot, durSlots, staff, voice) {
+    const meta = durationMetaFromSlots(durSlots, false);
+    return {
+      slot,
+      rest: true,
+      staff,
+      voice,
+      stemDirection: "",
+      ...meta,
+      beams: [],
+      tuplets: []
+    };
+  }
+
   function generateScaleChordPatternScore(options = {}) {
     const levelNum = clamp(Number(options.level) || 1, 1, PATTERN_LEVELS.length);
     const levelDef = PATTERN_LEVELS[levelNum - 1];
@@ -3263,15 +3301,17 @@
     const initialKeyId = (options.keyId && options.keyId !== "auto" && KEY_SPECS[options.keyId])
       ? options.keyId
       : pick(levelDef.keys, rng);
-    const staffMode = levelDef.hands === 1
-      ? (options.handMode === "bass" ? "bass" : "treble")
-      : "grand";
+    const staffMode = levelDef.defaultStaffMode || (
+      levelDef.hands === 1
+        ? (options.handMode === "bass" ? "bass" : "treble")
+        : "grand"
+    );
     const homeMeter = pick(levelDef.meters, rng);
 
     // Pick ONE coherent technical study type for the entire 32-bar exercise
     const studyPools = {
-      1: ["scaleWave", "brokenInversions"],
-      2: ["scaleWave", "brokenInversions"],
+      1: ["triadGrandStaff"],
+      2: ["triadsWithScales"],
       3: ["scaleWave", "contraryScale", "brokenInversions", "cadenceStudy"],
       4: ["brokenInversions", "albertiEtude", "contraryScale", "cadenceStudy", "scaleWave"],
       5: ["brokenInversions", "albertiEtude", "scaleWave", "cadenceStudy", "contraryScale"],
@@ -3282,7 +3322,9 @@
     const studyType = pick(studyPools[levelNum] || ["scaleWave", "brokenInversions"], rng);
 
     const studyTitles = {
-      scaleWave: levelNum <= 2 ? "Scale Pattern Study" : "Czerny-Style Scale Etude",
+      triadGrandStaff: "Grand-Staff Triad Inversion Study",
+      triadsWithScales: "Triad Inversions & Scales Study",
+      scaleWave: "Czerny-Style Scale Etude",
       contraryScale: "Contrary-Motion Scale & Cadence Study",
       brokenInversions: levelNum >= 5 ? "7th-Chord Inversion Arpeggio Study" : "Triad Inversion Arpeggio Study",
       albertiEtude: "Alberti & Scale Finger Etude",
@@ -3322,24 +3364,30 @@
       const measureSlots = homeMeter.numerator * (4 / homeMeter.denominator) * SLOTS_PER_QUARTER;
 
       // Build two coherent 4-bar progressions for this 8-bar section
-      const p1 = choosePhraseChords(currentKeyId, Math.max(levelNum, 3), false, rng, lastProgSig);
+      const progTier = levelNum <= 2 ? 1 : Math.max(levelNum, 3);
+      const p1 = choosePhraseChords(currentKeyId, progTier, false, rng, lastProgSig);
       lastProgSig = p1.signature;
-      const p2 = choosePhraseChords(currentKeyId, Math.max(levelNum, 3), isLastSec, rng, lastProgSig);
+      const p2 = choosePhraseChords(currentKeyId, progTier, isLastSec, rng, lastProgSig);
       lastProgSig = p2.signature;
       const secChords = [...p1.chords, ...p2.chords];
 
       // Ranges: strict separation (RH >= 60, LH <= 59) for grand staff
-      const rhMin = staffMode === "bass" ? (levelNum === 1 ? 48 : 43) : 60;
-      const rhMax = staffMode === "bass" ? (levelNum === 1 ? 57 : 59) : (levelNum === 1 ? 69 : levelNum === 2 ? 74 : levelNum <= 4 ? 79 : 84);
-      const lhMin = levelNum >= 7 ? 36 : 40;
-      const lhMax = 58;
+      const rhMin = staffMode === "bass" ? 43 : 60;
+      const rhMax = staffMode === "bass" ? 59 : (levelNum <= 2 ? 81 : levelNum <= 4 ? 79 : 84);
+      const lhMin = levelNum <= 2 ? 40 : (levelNum >= 7 ? 36 : 40);
+      const lhMax = 59;
 
       const swapHandsInSection = staffMode === "grand" && secIdx === 2 && levelNum >= 3 && (studyType === "scaleWave" || studyType === "albertiEtude" || studyType === "brokenInversions");
 
       for (let b = 0; b < secBars; b += 1) {
         const barNumber = measures.length;
         const isFinalBar = barNumber === measureCount - 1;
-        const chord = secChords[b % secChords.length];
+        const rawChord = secChords[b % secChords.length];
+        // For Level 1 & 2 triad inversion studies, ensure every chord is a pure 3-note triad
+        const chord = (studyType === "triadGrandStaff" || studyType === "triadsWithScales")
+          ? { ...rawChord, intervals: [0, 2, 4] }
+          : rawChord;
+
         const realized = realizeChord(currentKeyId, chord, {
           bassRange: levelNum >= 7 ? [36, 48] : [38, 49],
           trebleRange: [rhMin, rhMax],
@@ -3356,7 +3404,127 @@
         const allEvents = [];
         const activeSingleStaff = staffMode === "bass" ? "bass" : "treble";
 
-        if (isFinalBar) {
+        // --- LEVEL 1: 1-HAND TRIADS & TRIAD INVERSIONS ACROSS THE GRAND STAFF ---
+        if (studyType === "triadGrandStaff") {
+          const bassTriads = closeTriadInversionsInRange(lhChordPool);
+          const trebleTriads = closeTriadInversionsInRange(rhChordPool);
+          const safeBass = bassTriads.length ? bassTriads : [realized.lhVoicing.slice(0, 3)];
+          const safeTreble = trebleTriads.length ? trebleTriads : [realized.upperTones.slice(0, 3)];
+
+          if (isFinalBar) {
+            // Final 1-hand tonic triad in treble (whole note), bass rests
+            allEvents.push(...makeStepEventsFromPitches([safeTreble[0]], measureSlots, false, "treble", "1", homeMeter));
+            allEvents.push(makeRestEvent(0, measureSlots, "bass", "2"));
+          } else if (secIdx === 1 || (secIdx === 3 && b % 2 === 1)) {
+            // Half-bar handoffs across the grand staff (2 beats Bass -> 2 beats Treble, or reverse!)
+            const bassFirst = b % 2 === 0;
+            const useQuarters = secIdx >= 2 || b % 4 >= 2;
+            const firstStaff = bassFirst ? "bass" : "treble";
+            const secondStaff = bassFirst ? "treble" : "bass";
+            const firstVoice = firstStaff === "treble" ? "1" : "2";
+            const secondVoice = secondStaff === "treble" ? "1" : "2";
+            const firstPool = firstStaff === "bass" ? safeBass : safeTreble;
+            const secondPool = secondStaff === "bass" ? safeBass : safeTreble;
+
+            if (useQuarters) {
+              const firstRun = pickTriadInversionRun(firstPool, 2, bassFirst ? 0 : firstPool.length - 1, bassFirst);
+              const secondRun = pickTriadInversionRun(secondPool, 2, bassFirst ? 0 : secondPool.length - 1, bassFirst);
+              // Beats 1-2 on firstStaff, rest on secondStaff
+              allEvents.push(...makeStepEventsFromPitches(firstRun, 12, false, firstStaff, firstVoice, homeMeter));
+              allEvents.push(makeRestEvent(0, 24, secondStaff, secondVoice));
+              // Beats 3-4 on secondStaff, rest on firstStaff
+              const secondEvents = makeStepEventsFromPitches(secondRun, 12, false, secondStaff, secondVoice, homeMeter)
+                .map((ev) => ({ ...ev, slot: ev.slot + 24 }));
+              allEvents.push(...secondEvents);
+              allEvents.push(makeRestEvent(24, 24, firstStaff, firstVoice));
+            } else {
+              // Half-note handoff across the grand staff
+              const t1 = firstPool[b % firstPool.length];
+              const t2 = secondPool[(b + 1) % secondPool.length];
+              allEvents.push(...makeStepEventsFromPitches([t1], 24, false, firstStaff, firstVoice, homeMeter));
+              allEvents.push(makeRestEvent(0, 24, secondStaff, secondVoice));
+              const secondEv = makeStepEventsFromPitches([t2], 24, false, secondStaff, secondVoice, homeMeter)[0];
+              allEvents.push({ ...secondEv, slot: 24 });
+              allEvents.push(makeRestEvent(24, 24, firstStaff, firstVoice));
+            }
+          } else {
+            // Full-bar triad inversion sweeps climbing & descending across Bass & Treble staves
+            // Pattern across each 4 bars: Bar 0 Bass up -> Bar 1 Treble up -> Bar 2 Treble down -> Bar 3 Bass down
+            const cyclePos = b % 4;
+            const isBass = cyclePos === 0 || cyclePos === 3;
+            const ascending = cyclePos === 0 || cyclePos === 1;
+            const activeStaff = isBass ? "bass" : "treble";
+            const restStaff = isBass ? "treble" : "bass";
+            const activeVoice = isBass ? "2" : "1";
+            const restVoice = isBass ? "1" : "2";
+            const pool = isBass ? safeBass : safeTreble;
+
+            const stepSlots = (secIdx === 0 && b < 4) ? 24 : 12; // Start with half-note inversions, then quarter-note inversions
+            const count = Math.floor(measureSlots / stepSlots);
+            const startIdx = ascending ? 0 : Math.max(0, pool.length - 1);
+            const triadRun = pickTriadInversionRun(pool, count, startIdx, ascending);
+
+            allEvents.push(...makeStepEventsFromPitches(triadRun, stepSlots, false, activeStaff, activeVoice, homeMeter));
+            allEvents.push(makeRestEvent(0, measureSlots, restStaff, restVoice));
+          }
+        }
+        // --- LEVEL 2: 2-HANDED TRIADS & INVERSIONS IN ONE VOICE + SCALES IN THE OTHER ---
+        else if (studyType === "triadsWithScales") {
+          const bassTriads = closeTriadInversionsInRange(lhChordPool);
+          const trebleTriads = closeTriadInversionsInRange(rhChordPool);
+          const safeBass = bassTriads.length ? bassTriads : [realized.lhVoicing.slice(0, 3)];
+          const safeTreble = trebleTriads.length ? trebleTriads : [realized.upperTones.slice(0, 3)];
+
+          if (isFinalBar) {
+            allEvents.push(...makeStepEventsFromPitches([safeTreble[0]], measureSlots, false, "treble", "1", homeMeter));
+            allEvents.push(...makeStepEventsFromPitches([safeBass[0]], measureSlots, false, "bass", "2", homeMeter));
+          } else {
+            // Alternate which hand plays the triad inversions vs scales every 8-bar section!
+            // Part 1 & 3: LH plays triad inversions, RH plays scales
+            // Part 2 & 4: RH plays triad inversions, LH plays scales
+            const triadsInTreble = secIdx % 2 === 1;
+            const triadStaff = triadsInTreble ? "treble" : "bass";
+            const scaleStaff = triadsInTreble ? "bass" : "treble";
+            const triadVoice = triadStaff === "treble" ? "1" : "2";
+            const scaleVoice = scaleStaff === "treble" ? "1" : "2";
+            const triadPool = triadsInTreble ? safeTreble : safeBass;
+            const scalePool = triadsInTreble ? lhScale : rhScale;
+            const chordAnchors = triadsInTreble ? lhChordPool : rhChordPool;
+
+            // Triad inversion rhythm: half-note inversions in Parts 1-2 (or dotted-half/quarter in 3/4), quarter-note inversions in Parts 3-4
+            let triadEvents;
+            if (homeMeter.numerator === 3) {
+              if (secIdx < 2) {
+                const run = pickTriadInversionRun(triadPool, 2, b % triadPool.length, b % 2 === 0);
+                triadEvents = [
+                  ...makeStepEventsFromPitches([run[0]], 24, false, triadStaff, triadVoice, homeMeter),
+                  ...makeStepEventsFromPitches([run[1]], 12, false, triadStaff, triadVoice, homeMeter).map((ev) => ({ ...ev, slot: 24 }))
+                ];
+              } else {
+                const run = pickTriadInversionRun(triadPool, 3, b % triadPool.length, b % 2 === 0);
+                triadEvents = makeStepEventsFromPitches(run, 12, false, triadStaff, triadVoice, homeMeter);
+              }
+            } else {
+              const triadStep = secIdx < 2 ? 24 : 12;
+              const triadCount = Math.floor(measureSlots / triadStep);
+              const run = pickTriadInversionRun(triadPool, triadCount, b % triadPool.length, b % 2 === 0);
+              triadEvents = makeStepEventsFromPitches(run, triadStep, false, triadStaff, triadVoice, homeMeter);
+            }
+
+            // Scale voice in the other hand: quarter-note scales in first half of Parts 1-2, eighth-note scale runs in second half & Parts 3-4!
+            const useEighths = secIdx >= 2 || b >= 4;
+            const scaleStep = useEighths ? 6 : 12;
+            const scaleCount = Math.floor(measureSlots / scaleStep);
+            const ascending = b % 2 === 0;
+            const anchorMidi = chordAnchors[b % Math.max(1, chordAnchors.length)]?.midi ?? scalePool[0].midi;
+            let startIdx = scalePool.findIndex((p) => p.midi >= anchorMidi);
+            if (startIdx < 0) startIdx = ascending ? 0 : scalePool.length - 1;
+            const scalePitches = buildScaleRunPitches(scalePool, startIdx, scaleCount, ascending ? 1 : -1, false, currentKeyId, rng).pitches;
+            const scaleEvents = makeStepEventsFromPitches(scalePitches, scaleStep, false, scaleStaff, scaleVoice, homeMeter);
+
+            allEvents.push(...triadEvents, ...scaleEvents);
+          }
+        } else if (isFinalBar) {
           // Grounded final tonic resolution
           const tonicRh = placePitchInRange(spellDegree(currentKeyId, 0, 4, 0), rhMin, rhMax, (rhMin + rhMax) / 2);
           const rhChord = staffMode === "grand" && levelNum >= 4
@@ -3376,7 +3544,7 @@
             }));
           }
         } else if (staffMode !== "grand") {
-          // 1-hand pattern (Levels 1-2)
+          // 1-hand fallback
           let pitches;
           if (studyType === "brokenInversions" || (b % 4 === 2)) {
             pitches = buildArpeggioPatternPitches(rhChordPool, grid.count, b, b % 2 === 0);
@@ -3485,11 +3653,19 @@
 
         let sectionLabel = "";
         if (barNumber === 0) {
-          sectionLabel = `${studyTitles[studyType]} — ${spec.name}`;
+          sectionLabel = studyType === "triadsWithScales"
+            ? `${studyTitles[studyType]} — ${spec.name} (LH Triads + RH Scales)`
+            : `${studyTitles[studyType]} — ${spec.name}`;
         } else if (b === 0) {
           const parts = [`Part ${secIdx + 1}`];
           if (modulatedHere) parts.push(`Modulation → ${spec.name}`);
-          if (swapHandsInSection) parts.push("LH Lead");
+          if (studyType === "triadsWithScales") {
+            parts.push(secIdx % 2 === 1 ? "RH Triads + LH Scales" : "LH Triads + RH Scales");
+          } else if (studyType === "triadGrandStaff" && secIdx === 1) {
+            parts.push("Grand-Staff Handoffs");
+          } else if (swapHandsInSection) {
+            parts.push("LH Lead");
+          }
           sectionLabel = parts.join(" · ");
         }
 
